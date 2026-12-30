@@ -69,7 +69,8 @@
 .proof-sources { padding: 1.5rem var(--side); color: var(--quiet); font-size: 0.9375rem; }
 .proof-sources h2 { font-size: 1.125rem; font-weight: 800; color: var(--text); }
 .proof-sources > p { max-width: 75ch; margin-top: 0.4rem; }
-.proof-sources ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 0.6rem 3rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.proof-sources > .proof-maker { margin-top: 1.25rem; color: var(--text); }
+.proof-sources ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0.6rem 2rem; margin: 1rem 0 0; padding: 0; list-style: none; }
 .proof-sources li span { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
 .proof-sources a { padding-block: 0.25rem; color: inherit; }
 .proof-sources a:hover { color: var(--light); }
@@ -83,12 +84,28 @@
 
 /* Start states only, as in story.css: the guess is there first, then what really happened runs out past it or falls short. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  .waiting .proof-bar *, .proof-wrong .waiting::after { animation-play-state: paused !important; }
+  .waiting :is(.proof-bar, .proof-months, .proof-columns, .proof-count) *, .proof-wrong .waiting::after { animation-play-state: paused !important; }
   :is(.waiting, .drawing) .proof-really { transform-origin: left; animation: proof-run 0.7s cubic-bezier(0.3, 0, 0.2, 1) calc(0.45s + var(--n) * 0.09s) backwards; }
   :is(.waiting, .drawing) .proof-bar b { animation: proof-appear 0.3s calc(1s + var(--n) * 0.09s) backwards; }
   .proof-wrong :is(.waiting, .drawing)::after { animation: proof-run 0.45s cubic-bezier(0.3, 0, 0.2, 1) 0.35s backwards; }
+
+  /* Months light up one by one, the short year first. */
+  :is(.waiting, .drawing) .proof-held { animation: proof-pop 0.3s calc(var(--n) * 0.07s - 0.4s) backwards; }
+  :is(.waiting, .drawing) .proof-months + .proof-months .proof-held { animation-delay: calc(0.8s + var(--n) * 0.07s); }
+
+  /* The ordinary months rise first, and the odd one last. */
+  :is(.waiting, .drawing) .proof-columns i { transform-origin: bottom; animation: proof-rise 0.6s cubic-bezier(0.3, 0, 0.2, 1) calc(var(--n) * 0.09s) backwards; }
+  :is(.waiting, .drawing) .proof-columns b { animation: proof-appear 0.3s calc(0.45s + var(--n) * 0.09s) backwards; }
+  :is(.waiting, .drawing) .proof-columns .proof-odd :is(i, b) { animation-delay: 1.4s; }
+
+  /* Both counts run out together; then the part only one of them has. */
+  :is(.waiting, .drawing) .proof-count i { transform-origin: left; animation: proof-run 1s cubic-bezier(0.3, 0, 0.2, 1) backwards; }
+  :is(.waiting, .drawing) .proof-count .proof-extra { animation-duration: 0.5s; animation-delay: 1.2s; }
+  :is(.waiting, .drawing) .proof-apart { animation: proof-appear 0.3s 1.6s backwards; }
 }
 @keyframes proof-run { from { transform: scaleX(0); } }
+@keyframes proof-rise { from { transform: scaleY(0); } }
+@keyframes proof-pop { from { opacity: 0; transform: scale(0.4); } }
 @keyframes proof-appear { from { opacity: 0; } }
 
 @media (max-width: 760px) {

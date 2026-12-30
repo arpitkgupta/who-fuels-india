@@ -5,6 +5,7 @@ import { loadData } from './loadData.js';
 import HowWeChecked from './proof/HowWeChecked.jsx';
 import RealFalls from './proof/RealFalls.jsx';
 import Sources from './proof/Sources.jsx';
+import Ending from './story/Ending.jsx';
 import Story from './story/Story.jsx';
 import WhatIf from './WhatIf.jsx';
 
@@ -89,7 +90,7 @@ export default function App() {
       </Loaded>
       <Loaded data={story}>{(data) => <div id="story"><Story story={data} onTry={onTry} /></div>}</Loaded>
       <Loaded data={proof}>{(data) => <><RealFalls proof={data} /><HowWeChecked checks={data.checks} /></>}</Loaded>
-      <Sources />
+      <Ending onTry={onTry}><Sources /></Ending>
     </main>
   );
 }

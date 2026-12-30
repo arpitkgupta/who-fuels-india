@@ -40,15 +40,21 @@ function PartYear({ check }) {
           Now a part year is never compared with a full one.
         </p>
       </div>
-      <figure className="proof-drawing">
+      <Drawing>
         <MonthRow label="The year before" slots={slots} tonnes={tonnesYearBefore} />
         <MonthRow label={year} slots={monthSlots(slots.length)} tonnes={tonnes} />
         <figcaption className="proof-source">
           Each square is a month, April to March. Source: TradeStat, {fuelInText(fuel)} from {countryInText(country)}.
         </figcaption>
-      </figure>
+      </Drawing>
     </article>
   );
+}
+
+/** A figure that draws itself when the visitor reaches it. */
+function Drawing({ children }) {
+  const figure = useRef(null);
+  return <figure ref={figure} className={`proof-drawing ${useReached(figure)}`}>{children}</figure>;
 }
 
 function MonthRow({ label, slots, tonnes }) {
@@ -56,7 +62,7 @@ function MonthRow({ label, slots, tonnes }) {
   return (
     <div className="proof-months">
       <p><b>{label}:</b> {held} months of records, {millions(tonnes)} million tonnes</p>
-      <div className="proof-slots" aria-hidden="true">{slots.map((has, i) => <i key={i} className={has ? 'proof-held' : ''} />)}</div>
+      <div className="proof-slots" aria-hidden="true">{slots.map((has, i) => <i key={i} className={has ? 'proof-held' : ''} style={{ '--n': i }} />)}</div>
     </div>
   );
 }
@@ -78,12 +84,12 @@ function OddCoal({ check }) {
           We didn’t change the record. We marked it as suspect and left it out of the what-if.
         </p>
       </div>
-      <figure className="proof-drawing">
+      <Drawing>
         <ol className="proof-columns">
           {check.months.map((m, i) => {
             const [name, year] = monthInText(m).split(' ');
             return (
-              <li key={m} className={i === coal.odd ? 'proof-odd' : ''}>
+              <li key={m} className={i === coal.odd ? 'proof-odd' : ''} style={{ '--n': i }}>
                 <b>{Math.round(check.usdPerTonne[i])}</b>
                 <i aria-hidden="true" style={{ height: `${(check.usdPerTonne[i] / coal.highestOther) * 13}rem` }} />
                 <span><abbr title={name}>{name.slice(0, 3)}</abbr><br />{year}</span>
@@ -95,7 +101,7 @@ function OddCoal({ check }) {
           US$ a tonne, steam coal from {countryInText(check.country)}. Source: TradeStat. India’s total there for that financial year, all coal but
           coking, is {check.aboveCoalDirectoryMillionTonnes.toFixed(1)} million tonnes above the government’s Coal Directory.
         </figcaption>
-      </figure>
+      </Drawing>
     </article>
   );
 }
@@ -115,7 +121,7 @@ function TwoCounts({ check }) {
         </p>
         <p>We changed neither figure. The what-if uses TradeStat, because it lists the countries.</p>
       </div>
-      <figure className="proof-drawing">
+      <Drawing>
         {[['TradeStat', latest.tradeStat, 'customs records'], ['PPAC', latest.ppac, 'the Oil Ministry’s data office']].map(([name, count, who]) => (
           <div className="proof-count" key={name}>
             <p>
@@ -131,7 +137,7 @@ function TwoCounts({ check }) {
         <figcaption className="proof-source">
           Crude oil India imported, April to March {latest.year}. Sources: TradeStat; PPAC, whose figures are provisional.
         </figcaption>
-      </figure>
+      </Drawing>
     </article>
   );
 }

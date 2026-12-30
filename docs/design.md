@@ -13,9 +13,21 @@ Two other ideas were tried with the same figures: pipes joining into one, and 36
   because widths at different angles are hard to compare by eye.
 - The nine largest sellers have their own line. The rest share one, which can't be switched off.
 - The lines are not a map. Countries are placed by size, largest at the upper left, then clockwise.
-- The movement has two parts: the loss (0.7 seconds), a short pause, then the others growing (1.2 seconds). The pause matters:
-  it's when the loss is felt.
-- With reduced motion set, the end state shows at once.
+- Light travels along every line to India, at the same speed on all of them: only the width means an amount. India's brightness
+  means supply, so it changes only when supply does.
+- On arrival, and for each new fuel, the lines run in from their countries, largest first.
+- A click plays in order. The line runs dry while the number climbs (0.8 seconds). Nothing moves for half a second. Then the extra
+  fuel comes in from the others (1 second) and the sentences about it appear. When only "who fills the gap" changes, the extra
+  fuel starts at once.
+- Pointing at a line or its name, or reaching it by keyboard, lights both and says how many of the 365 days that country sells.
+
+## One section, one window
+
+On a laptop every section is exactly one window tall, checked from 1366 x 650 to 1920 x 950. The picture on the first screen stays where it
+is when the words change.
+
+Each story chart draws itself once, when the visitor reaches it. The real falls show the guess first, then what happened. With
+reduced motion everything is finished from the start, and the exact text is always in the page.
 
 ## Colours
 
@@ -35,7 +47,8 @@ line is `--light` and the others are `--quiet` or `--dark-line`, each with its n
 
 ## Type and spacing
 
-Red Hat Display, served with the site. Big sentence: 32 to 64 pixels, weight 800, lines close together. Text: 16 to 20 pixels, weight
+Red Hat Display, served with the site. Big sentence: 32 to 64 pixels, weight 800, lines close together. After a click the number of days
+is the largest thing on the page, about 75 to 125 pixels. Text: 16 to 20 pixels, weight
 500, at most 60 characters a line. Nothing under 13 pixels. Side margins are 4% of the screen, and the space between story parts is large enough
 that only one is read at a time.
 

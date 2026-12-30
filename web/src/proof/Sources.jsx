@@ -30,6 +30,9 @@ export default function Sources() {
           </li>
         ))}
       </ul>
+      <p className="proof-maker">
+        Made by Arpit Kumar Gupta. <a href="https://github.com/arpitkgupta/who-fuels-india">See the code on GitHub</a>
+      </p>
     </section>
   );
 }
