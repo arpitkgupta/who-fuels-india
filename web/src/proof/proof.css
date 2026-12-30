@@ -60,6 +60,13 @@
 .proof-count p { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 1rem; }
 .proof-count .proof-apart { margin-left: auto; color: var(--light); }
 
+/* Sources */
+.proof-sources { padding: 4.5rem var(--side); }
+.proof-sources ul { max-width: 60rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+.proof-sources li + li { margin-top: 1rem; }
+.proof-sources li span { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.proof-sources a { padding-block: 0.25rem; }
+
 @media (max-width: 760px) {
   .proof-falls { padding-block: 4rem; }
   .proof-check { min-height: 0; padding-block: 4rem; }
