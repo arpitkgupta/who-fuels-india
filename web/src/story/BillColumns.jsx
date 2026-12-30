@@ -57,6 +57,8 @@ export default function BillColumns({ bill }) {
         {bill.unit}. Source: {bill.source}, {years[0].year} to {years.at(-1).year}. Years run from April to March. Dashed columns
         are part years, not to be set against full ones: {partYears.map((v) => `${v.year} has ${v.months} months`).join(', ')}.{' '}
         {years.at(-1).year} can still be revised.
+        {bill.doubtful.map(({ year, country, usdMillion }) => (
+          ` ${year} includes a record of US$\u00a0${(usdMillion / 1000).toFixed(1)}\u00a0billion from ${country} whose value looks far too high for its weight.`))}
       </figcaption>
     </figure>
   );

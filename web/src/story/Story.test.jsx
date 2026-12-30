@@ -49,3 +49,12 @@ test('no year is typed in, and the headlines follow the data', () => {
     'In one year, Qatar’s share of India’s LNG fell from 18% to 7%.',
   ]);
 });
+
+test('the note under the bill names a doubtful record, and says nothing when there is none', () => {
+  const note = () => screen.getAllByRole('region')[1].querySelector('figcaption').textContent.replaceAll('\u00a0', ' ');
+  render(<Story story={story} />);
+  expect(note()).toContain('2023-24 includes a record of US$ 1.6 billion from Malaysia whose value looks far too high for its weight.');
+  cleanup();
+  render(<Story story={{ ...story, bill: { ...story.bill, doubtful: [] } }} />);
+  expect(note()).not.toContain('too high');
+});
