@@ -7,7 +7,12 @@ import collections
 import csv
 import math
 
+import pytest
+
 from config import settings
+
+if not (settings.PROCESSED / "imports_monthly.csv").exists():  # the public repository leaves the tables out
+    pytest.skip("the government tables are not in this copy", allow_module_level=True)
 
 NAN = math.nan
 FIRST, LAST = 2017 * 12, 2026 * 12 + 9  # January 2017 to October 2026
