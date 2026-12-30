@@ -60,8 +60,7 @@ published. The monthly exchange rate is Rs value / US$ value over all codes held
 It is the average rate at which these imports were converted, not an RBI
 reference rate, and must be labelled as derived.
 
-The crude and gas pages show RBI's published monthly average, and the derived rate only for months
-RBI has not published. The two agree within 0.001% in all 114 shared months, which means
+RBI's published monthly average is held too. The two agree within 0.001% in all 114 shared months, which means
 TradeStat converts at RBI's rate: it is not independent confirmation.
 
 ## Periods
@@ -85,8 +84,8 @@ marked `prorated` and must be shown as estimates.
 | Unit value | US$ value / tonnes. Also US$ per barrel for crude at 7.33 barrels a tonne (a world-average assumption, to be labelled). LNG is shown per MMBtu at 52 MMBtu a tonne (S&P Global convention; cargoes vary). Not shown where quantity is zero. Records marked `suspect` are left out |
 | Month-on-month, year-on-year growth | (current / earlier - 1) x 100. Blank if either value is missing, the earlier one is zero, or the earlier months are not all held |
 | Supplier share | Country / total x 100, by quantity or by value, never mixed |
-| Share of India's supply (country page) | Share of a fuel's imports x its import dependency. Approximate: it combines TradeStat with PPAC or Ministry of Coal data |
-| Unusual price month (country page) | Price over twice or under half the median supplier's that month, from 10,000 tonnes. Named, not removed |
+| Share of India's supply | Share of a fuel's imports x its import dependency. Approximate: it combines TradeStat with PPAC or Ministry of Coal data |
+| Unusual price month | Price over twice or under half the median supplier's that month, from 10,000 tonnes. Named, not removed |
 | Supplier concentration (HHI) | Sum of squared percentage shares, 0 to 10,000. "Unspecified" origin counts in the total but not as a supplier |
 | Supplier rank | 1 + the number of suppliers with a larger value. Equal values, compared to six decimals, share a rank and the next one is skipped (1, 2, 2, 4). "Unspecified" origin is not ranked |
 | Crude import dependency | Imports / (imports + production) x 100. Production includes condensate. Crude exports and stock changes are ignored. Months come from PPAC. If a whole financial year or the year before it is not covered by months, yearly figures are used for both |
@@ -173,7 +172,7 @@ necessarily represent actual coal burned or end-user consumption.
   for steelmaking is higher than the chart shows. The step in 2017-18 follows the Directory's coking
   production, which falls from 61.7 to 40.1 million tonnes; the reason is not established.
 - Despatch for 2019-20 is 707.176 in the Coal Directory and 0.406 lower in the older ten-year table.
-  The Directory is used on the page; both are kept.
+  The Directory is used; both are kept.
 - The coal type is the one declared at customs. Anthracite is part of non-coking coal.
 
 ## Country names
@@ -183,12 +182,13 @@ code. An unknown name is kept as printed and reported as an error. "Country" is
 the one declared at customs: trading hubs such as Singapore, Switzerland and the
 UAE may appear for goods produced elsewhere.
 
-## Page calculations
+## Other calculations
 
-**Combined import bill (Overview and Compare fuels):** TradeStat for every fuel and every year, so
-the total can be compared between years. The Overview's crude card keeps PPAC, as on the crude page. A
-note there gives both crude figures and the total with PPAC's: for 2025-26, US$ 174.8 billion by
-TradeStat and 165.9 billion with PPAC. Until Phase 3D the total mixed the sources, and changed source between years.
+The site shows the combined bill, yearly dependency and shares. The rest is in `src/analytics` and tested, but not shown.
+
+**Combined import bill:** TradeStat for every fuel and every year, so
+the total can be compared between years. For 2025-26 it is US$ 174.8 billion by TradeStat, and 165.9 billion with
+PPAC's figure for crude.
 
 **Currency:** TradeStat publishes each record in US dollars and rupees. Both are shown as published
 and nothing is converted here. The rate they imply equals RBI's monthly average within 0.001% in all 114 shared months.
@@ -198,8 +198,8 @@ Bills are what customs recorded, with freight and insurance; they are not benchm
 separately, by quantity. There is no combined HHI, and the three dependency percentages are never averaged.
 Yearly growth uses complete years only; part years are marked with their number of months.
 
-**Coal dependency, two methods:** the site uses imports / (imports + production). Compare fuels
-also shows (imports - exports) / availability, where MoSPI's availability also allows for stock changes.
+**Coal dependency, two methods:** the site uses imports / (imports + production). The code
+also has (imports - exports) / availability, where MoSPI's availability also allows for stock changes.
 They differ by 0.9 points at most. The second stops at 2024-25. For crude and gas MoSPI's
 availability is production plus net imports, so both methods give the same result.
 
@@ -212,16 +212,14 @@ record. 0.00 means a recorded import too small to show. Bills by month and year 
 spent, because every month of TradeStat is held in full. Growth needs a record in both periods, so a supplier that
 appears or disappears has none. A recorded zero does give -100%. A change in share counts "no record" as 0%.
 
-**Rupees:** amounts are shown in Rs thousand crore everywhere (1 lakh crore = 100 thousand crore).
-
-**Years compared (history page):** only years holding every chosen month are offered,
+**Years compared:** only years holding every chosen month are offered,
 so a part year is compared only with the same months of other years.
 
-**Volume and price split (history page):** volume effect = change in tonnes x average of
+**Volume and price split:** volume effect = change in tonnes x average of
 the two years' prices; price effect = change in price x average of the two years'
 tonnages. They add up to the change in the bill. Records marked `suspect` are left out.
 
-**Index (history page):** each fuel is divided by its own first chosen year, so tonnes of
+**Index:** each fuel is divided by its own first chosen year, so tonnes of
 different fuels are never compared.
 
 ## Scenario: a supplier sells less (`src/analytics/scenario.py`)
@@ -233,7 +231,7 @@ Arithmetic on the latest twelve months, not a forecast. Suspect records are left
 - **Bill:** each month's lost tonnes are replaced at what the other suppliers charged in that month. The chosen price rise is then
   added to every price. A yearly average was tried first and dropped: it made Russian oil look dear because its cargoes fell in dear months.
 - **Room to its best:** a supplier's largest twelve months in a row since January 2017, less what it sells now. It shows what was sold, not capacity.
-- **Coking and other coal are kept apart** on the What if page. The Story page adds them together and says so.
+- **Coking and other coal are kept apart** in the what-if. The story adds them together as coal.
 - **Check against real falls:** the rule is given the twelve months before and the real fall. The score is the part of the lost
   tonnes it gives to the suppliers that really gained: LNG from Qatar 64%, crude from Iran 52%, crude from Iraq 38%. Demand changed in
   those years too, so gains need not equal the loss.
@@ -244,7 +242,7 @@ Arithmetic on the latest twelve months, not a forecast. Suspect records are left
 **Coal, 2020-21:** TradeStat's total is 14.985 million tonnes above the Coal
 Directory. It lists 17.5 million tonnes of South African steam coal for January
 2021 at US$ 10.7 a tonne; neighbouring months are 2 to 3 million. The dollar
-values of the two sources agree, so the error is in the quantity. Any page showing
+values of the two sources agree, so the error is in the quantity. Anything showing
 2020-21 coal quantities, shares or unit values must say so.
 
 Flagged in `data_quality_issues.csv` and left unchanged. Checks cover duplicates,
@@ -257,8 +255,7 @@ negative or missing values, periods, country names, page totals and unit values.
   its change, because MoSPI's yearly figures go back to 2015-16.
 - TradeStat and PPAC disagree on crude oil in 2025-26 and on recent crude prices. The
   cause is not established; both figures are shown.
-- Import dependency ignores exports and stock changes, except in the second coal method on Compare
-  fuels. For coal it is by weight, which understates dependency by energy.
+- Import dependency ignores exports and stock changes, except in the second coal method. For coal it is by weight, which understates dependency by energy.
 - Import dependency by month starts in April 2023 for crude and gas and in August 2022 for coal.
 - Coal Consumption (MoSPI) is despatch plus imports, not measured use. Gas consumption equals net production plus LNG
   imports in PPAC's data, so it is not a separate check.

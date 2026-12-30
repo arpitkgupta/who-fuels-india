@@ -21,10 +21,9 @@ Collected on 30 December 2026. Exact URL, time and checksum for every file:
 | [MoSPI, Energy Statistics India 2026](https://www.mospi.gov.in/uploads/publications_reports/publications_reports1776236408576_e41fac2e-cde2-4002-9055-aa42a4140c25_Energy_Statistics_India_2026_Final.pdf) | Crude production, net imports, refinery use; gas production and net imports; coal imports, exports, stock change, availability and Coal Consumption (MoSPI), which is despatch plus imports and not coal burned | Annual, 2015-16 to 2024-25 | Million tonnes; billion cubic metres | 2024-25 provisional |
 | RBI Handbook of Statistics, [2021](https://rbi.org.in/Scripts/PublicationsView.aspx?id=20602), [2025](https://rbi.org.in/Scripts/PublicationsView.aspx?id=23378) and [2026](https://rbi.org.in/Scripts/PublicationsView.aspx?id=24030) editions | Rupees per US$, monthly average | Monthly, Jan 2017 to Jun 2026 | Rs per US$ | Published averages |
 
-The World Bank is not named in `masters.md`. It was added because EIA refused
-automated requests and one file covers every benchmark the three modules need.
+The World Bank is used because EIA refused automated requests and one file covers every benchmark.
 
-MoSPI's 2026 report also supplies the energy balance used on the Compare fuels page (Annexure IV, Tables I
+MoSPI's 2026 report also supplies an energy balance (Annexure IV, Tables I
 to VIII, for 2015-16 to 2022-23; Tables 7.2 and 7.6 for the two latest years). It needed no new download.
 
 ## Checked but not used
@@ -38,7 +37,7 @@ to VIII, for 2015-16 to 2022-23; Tables 7.2 and 7.6 for the two latest years). I
 
 ## Used only to cross-check
 
-Not in the dashboard. Read online on 30 December 2026.
+Not shown on the site. Read online on 30 December 2026.
 
 | Source | Used for | Independence |
 |---|---|---|
