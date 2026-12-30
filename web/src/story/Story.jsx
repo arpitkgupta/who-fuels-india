@@ -2,10 +2,11 @@ import Barrels from './Barrels.jsx';
 import BillColumns from './BillColumns.jsx';
 import CrudeLines from './CrudeLines.jsx';
 import LngLines from './LngLines.jsx';
+import TryLink from './TryLink.jsx';
 import { billFigures, billion, change, crudeFigures, dependencyFigures, lngFigures, monthName, percent } from './figures.js';
 import './story.css';
 
-function Part({ id, title, chart, children }) {
+function Part({ id, title, chart, after, children }) {
   return (
     <section className={`part part-${id}`} aria-labelledby={`story-${id}`}>
       <div className="words">
@@ -13,6 +14,7 @@ function Part({ id, title, chart, children }) {
         {children}
       </div>
       {chart}
+      {after}
     </section>
   );
 }
@@ -41,10 +43,11 @@ function Bill({ bill }) {
   );
 }
 
-function Russia({ crudeShares }) {
+function Russia({ crudeShares, onTry }) {
   const { before, after, peak, now } = crudeFigures(crudeShares);
   return (
-    <Part id="russia" title="Russia went from almost nothing to first place." chart={<CrudeLines crudeShares={crudeShares} />}>
+    <Part id="russia" title="Russia went from almost nothing to first place." chart={<CrudeLines crudeShares={crudeShares} />}
+      after={<TryLink onTry={onTry} fuelId="crude_oil" off="Russia">Switch Russia off today</TryLink>}>
       <p>
         In {before.year} Russia sold India {percent(before.Russia)} of its imported crude oil. A year later it was {percent(after.Russia)}.
         {peak.index !== now.index && ` Its highest was ${percent(peak.Russia)}, in ${peak.year}.`} In {now.year} it
@@ -54,7 +57,7 @@ function Russia({ crudeShares }) {
   );
 }
 
-function Qatar({ lngShares }) {
+function Qatar({ lngShares, onTry }) {
   const { now, before, lowestUntilThen } = lngFigures(lngShares);
   return (
     <Part id="qatar" title={`In one year, Qatar’s share of India’s LNG fell from ${percent(before.Qatar)} to ${percent(now.Qatar)}.`}
@@ -68,17 +71,19 @@ function Qatar({ lngShares }) {
         Over the same year the United States went from {percent(before['United States'])} to {percent(now['United States'])}, and Oman
         from {percent(before.Oman)} to {percent(now.Oman)}. The records show the change, not the reason for it.
       </p>
+      <TryLink onTry={onTry} fuelId="lng" off="Qatar">Switch Qatar’s gas off today</TryLink>
     </Part>
   );
 }
 
-export default function Story({ story }) {
+/** `onTry({ fuelId, off })` takes the visitor back to the picture and plays that switch-off. Without it there are no links back. */
+export default function Story({ story, onTry }) {
   return (
     <div className="story">
       <Dependency dependency={story.dependency} />
       <Bill bill={story.bill} />
-      <Russia crudeShares={story.crudeShares} />
-      <Qatar lngShares={story.lngShares} />
+      <Russia crudeShares={story.crudeShares} onTry={onTry} />
+      <Qatar lngShares={story.lngShares} onTry={onTry} />
     </div>
   );
 }

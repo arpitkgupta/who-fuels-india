@@ -18,8 +18,8 @@ const PUBLISHERS = [
 export default function Sources() {
   return (
     <section className="proof-sources" aria-labelledby="proof-sources-title">
-      <h2 id="proof-sources-title" className="proof-big">Want the full figures? Get them from the source.</h2>
-      <p className="proof-lead">
+      <h2 id="proof-sources-title">Want the full figures? Get them from the source.</h2>
+      <p>
         Everything here is worked out from figures that these Indian government offices publish. This site shows only small parts of them.
       </p>
       <ul>
