@@ -50,3 +50,5 @@ parts to be passed on without permission. The code that collects them and links 
 
 Data: DGCI&S (through TradeStat), PPAC, Ministry of Coal, Coal Controller and MoSPI, Government of India.
 Font: Red Hat Display, under the SIL Open Font License.
+
+The code is under the [MIT licence](LICENSE). That doesn't cover the government figures, which belong to their publishers.
