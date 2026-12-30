@@ -28,9 +28,42 @@
 
 .proof-so { font-weight: 800; }
 
+/* How we checked. Each part has room around it, so that one is read at a time. */
+.proof-checks { padding: 4.5rem var(--side) 0; }
+.proof-checks > h2 { color: var(--quiet); font-size: 1.25rem; font-weight: 700; }
+.proof-check { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem 5vw; align-items: center; min-height: 85vh; padding-block: 3rem; }
+.proof-check h3 { margin-bottom: 1.25rem; }
+.proof-drawing { margin: 0; }
+.proof-drawing b { font-weight: 800; }
+
+.proof-wrong { line-height: 1; }
+.proof-verdict { display: block; margin-bottom: 0.4rem; color: var(--light); font-size: clamp(2rem, 4vw, 3.25rem); font-weight: 800; }
+.proof-wrong del { color: var(--dark-line); font-size: clamp(4.5rem, 10vw, 8.5rem); font-weight: 800; letter-spacing: -0.03em; text-decoration: line-through 0.09em var(--light); }
+
+.proof-months + .proof-months { margin-top: 1.75rem; }
+.proof-slots { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0.4rem; margin-top: 0.6rem; }
+.proof-slots i { aspect-ratio: 1; border: 1.5px dashed var(--dark-line); }
+.proof-slots .proof-held { border: 0; background: var(--light); }
+
+.proof-columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.75rem; align-items: end; margin: 0; padding: 0; list-style: none; text-align: center; }
+.proof-columns i { display: block; margin: 0.25rem 0 0.5rem; background: var(--dark-line); }
+.proof-columns span { display: block; color: var(--quiet); font-size: 0.875rem; line-height: 1.25; }
+.proof-columns abbr { text-decoration: none; }
+.proof-columns .proof-odd i { background: var(--light); }
+.proof-columns .proof-odd b { color: var(--light); font-size: 2.5rem; line-height: 1; }
+.proof-columns .proof-odd span { color: var(--text); font-weight: 800; }
+
+.proof-count + .proof-count { margin-top: 1.5rem; }
+.proof-count div { display: flex; height: 3rem; margin-top: 0.5rem; }
+.proof-count i { background: var(--dark-line); }
+.proof-count .proof-extra { background: var(--light); }
+.proof-count p { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 1rem; }
+.proof-count .proof-apart { margin-left: auto; color: var(--light); }
+
 @media (max-width: 760px) {
   .proof-falls { padding-block: 4rem; }
-  .proof-fall { grid-template-columns: minmax(0, 1fr); }
+  .proof-check { min-height: 0; padding-block: 4rem; }
+  .proof-fall, .proof-check { grid-template-columns: minmax(0, 1fr); }
   .proof-gain { grid-template-columns: minmax(0, 1fr); }
   .proof-name { grid-row: auto; text-align: left; }
 }
