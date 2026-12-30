@@ -53,3 +53,18 @@ Not in the dashboard. Read online on 30 December 2026.
   despatch plus imports, so it shows coal supplied to users and not coal burned.
 - Monthly production by coal type for all India: some 2025-26 reports print it for Coal India only.
 - Pipeline gas imports: see methodology.
+
+## Terms on reuse
+
+Read on 30 December 2026. This is what each publisher says, not legal advice.
+
+| Publisher | What it says | Where |
+|---|---|---|
+| DGCI&S, whose trade data TradeStat shows | Copyright is reserved. Only "small portions", not for commercial use and with acknowledgement, may be reproduced or passed on without permission from its Director General | [Metadata, 3.1](https://trade-analytics.commerce.gov.in/public/de/quickfiles/Metadata_Final_TIA.pdf) of the Commerce Department's trade portal |
+| The same portal | Outputs and visualisations may be cited with attribution; the underlying data must not be reproduced or redistributed | [Data disclaimer](https://trade-analytics.commerce.gov.in/public/de/quickfiles/Data_Disclaimer_Public_Page.pdf) |
+| Department of Commerce | Contents of its website may not be reproduced without permission | [Copyright policy](https://www.commerce.gov.in/files/2025-05/Copyright.pdf) |
+| PPAC | Free of charge "after taking proper permission by sending a mail"; accurate, with the source shown prominently | [Website policies](https://ppac.gov.in/website-policies) |
+| Reserve Bank of India | May be reproduced accurately, with acknowledgement | [Disclaimer](https://www.rbi.org.in/Scripts/Disclaimer.aspx) |
+| World Bank | Its general site terms allow non-commercial use with attribution | [Terms](https://www.worldbank.org/ext/en/legal/terms-conditions) |
+
+Not found yet: a policy on TradeStat's own pages, and those of the Ministry of Coal, the Coal Controller and MoSPI.
