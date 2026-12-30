@@ -21,7 +21,8 @@ test('the links back ask for a fuel and a seller that the picture has', () => {
 });
 
 test('without a way back, there are no links and no ending', () => {
-  render(<><Story story={story} /><Ending /></>);
+  render(<><Story story={story} /><Ending><p>The sources</p></Ending></>);
+  expect(screen.getByText('The sources')).toBeTruthy();
   expect(screen.queryByRole('button')).toBeNull();
   expect(screen.queryByText(/miss most/)).toBeNull();
 });

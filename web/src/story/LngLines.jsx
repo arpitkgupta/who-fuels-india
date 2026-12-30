@@ -15,7 +15,7 @@ export default function LngLines({ lngShares }) {
   const { months, countries } = lngShares;
   const qatar = countries.find((c) => c.country === 'Qatar');
   const highest = Math.max(...countries.flatMap((c) => c.shares));
-  const height = between(480, windowHeight * 0.62, 720);
+  const height = between(380, windowHeight * 0.68, 780);
   const base = height - 34;
   const right = width - 176;
   const x = (i) => (i / now.index) * right;

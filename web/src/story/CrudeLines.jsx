@@ -15,7 +15,7 @@ export default function CrudeLines({ crudeShares }) {
   const pen = usePen(useReached(ref), [{ to: before.index, takes: 1000, hold: 350 }, { to: now.index, takes: 1600 }]);
   const lines = DRAWN.map((name) => crudeShares.countries.find((c) => c.country === name));
   const wide = width > 700;
-  const height = between(480, windowHeight * 0.63, 780);
+  const height = between(380, windowHeight * 0.61, 780);
   const base = height - 36;
   const highest = Math.max(...lines.flatMap((c) => c.shares));
   const left = 8;

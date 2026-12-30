@@ -1,10 +1,11 @@
 .story .part {
+  /* Every part is one window tall. Type and charts follow the window's height too, so that it all fits. */
   position: relative; /* keeps the hidden tables inside their own part */
   min-height: 100vh;
-  padding: 9vh var(--side);
+  padding: 3vh var(--side);
   display: grid;
   align-content: center;
-  gap: 2.5rem 4vw;
+  gap: min(2.5rem, 4vh) 4vw;
 }
 .story .part > * { min-width: 0; }
 .story h2 { font-size: clamp(2rem, 4.2vw, 4rem); font-weight: 800; line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
@@ -18,25 +19,28 @@
   .story .part-bill { grid-template-columns: 4fr 7fr; align-items: center; }
   .story .part-qatar { grid-template-columns: 7fr 4fr; align-items: center; }
   .story .part-qatar .words { order: 1; }
-  .story .part-qatar h2, .story .part-bill h2 { font-size: clamp(2rem, 3.5vw, 3.5rem); }
+  .story .part-qatar h2, .story .part-bill h2 { font-size: clamp(2rem, min(3.5vw, 6.5vh), 3.5rem); }
 }
 /* Russia is the big one. Its paragraph sits in the empty space over the older sellers' lines. */
-.story .part-russia { gap: 1.5rem; }
-.story .part-russia h2 { font-size: clamp(2.25rem, 5.4vw, 6.5rem); }
+.story .part-russia { gap: 1rem; }
+.story .part-russia h2 { font-size: clamp(2.25rem, min(5.4vw, 9.2vh), 6.5rem); }
 @media (min-width: 1200px) {
   .story .part-russia .words { display: contents; }
   .story .part-russia .words p { grid-area: 2 / 1; z-index: 1; width: 47%; margin: 0; }
   .story .part-russia .picture { grid-area: 2 / 1; }
+  .story .part-russia .try-link { grid-area: 2 / 1; z-index: 1; place-self: end; }
+  .story .part-russia figcaption { max-width: 62%; }
 }
-.story .part-bill { min-height: 80vh; padding-block: 5vh; }
 
 /* Ways back to the picture, and the last thought. */
 .try-link { justify-self: start; min-height: 2.75rem; text-align: left; color: var(--light); font-size: clamp(1.125rem, 1.6vw, 1.625rem); font-weight: 800; }
 .try-link span:first-child { text-decoration: underline; text-decoration-thickness: 0.09em; text-underline-offset: 0.2em; }
 .try-link:hover span:first-child { text-decoration-thickness: 0.16em; }
-.story .words .try-link { margin-top: 1.4rem; }
-.ending { display: grid; align-content: center; gap: 2.5rem; min-height: 100vh; padding: 9vh var(--side); }
-.ending h2 { max-width: 13ch; font-size: clamp(3rem, 10vw, 13rem); font-weight: 800; line-height: 0.96; letter-spacing: -0.035em; text-wrap: balance; }
+.story .words .try-link { margin-top: 1rem; }
+/* The last window: the question, then the sources at its foot. */
+.last-window { display: flex; flex-direction: column; min-height: 100vh; }
+.ending { flex: 1; display: grid; align-content: center; gap: min(2.5rem, 4vh); padding: 3vh var(--side); }
+.ending h2 { max-width: 13ch; font-size: clamp(3rem, min(10vw, 15vh), 13rem); font-weight: 800; line-height: 0.96; letter-spacing: -0.035em; text-wrap: balance; }
 .ending .try-link { font-size: clamp(1.375rem, 2.4vw, 2.75rem); }
 .try-arrow { display: inline-block; }
 

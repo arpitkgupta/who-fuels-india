@@ -9,7 +9,7 @@ export default function BillColumns({ bill }) {
   const [ref, width, windowHeight] = useChartSize();
   const stage = useReached(ref);
   const { years, latest, dearest } = billFigures(bill);
-  const height = between(400, windowHeight * 0.52, 580);
+  const height = between(380, windowHeight * 0.64, 720);
   const base = height - 34;
   const step = width / years.length;
   const narrow = step < 62;

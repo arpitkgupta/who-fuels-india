@@ -9,9 +9,11 @@ import './proof.css';
 export default function HowWeChecked({ checks }) {
   return (
     <section className="proof-checks" aria-labelledby="proof-checks-title">
-      <h2 id="proof-checks-title">How we checked</h2>
-      <p className="proof-lead">Three things the checks turned up.</p>
-      <PartYear check={checks.partYear} />
+      <div className="proof-first">
+        <h2 id="proof-checks-title">How we checked</h2>
+        <p className="proof-lead">Three things the checks turned up.</p>
+        <PartYear check={checks.partYear} />
+      </div>
       <OddCoal check={checks.southAfricanCoal} />
       <TwoCounts check={checks.oilSources} />
     </section>
