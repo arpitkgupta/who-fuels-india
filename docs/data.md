@@ -83,7 +83,8 @@ A test compares this with Python's answers for every supplier.
 {"dependency": {"source": "MoSPI, PPAC and Ministry of Coal", "unit": "% of supply that is imported",
    "years": [{"year": "2025-26", "provisional": true, "crudeOil": 89.82, "naturalGas": 50.07, "coal": 19.14}]},
  "bill": {"source": "TradeStat", "unit": "US$ billion",
-   "years": [{"year": "2026-27", "months": 7, "crudeOil": 107.781, "lng": 12.774, "coal": 18.623}]},
+   "years": [{"year": "2026-27", "months": 7, "crudeOil": 107.781, "lng": 12.774, "coal": 18.623}],
+   "doubtful": [{"year": "2023-24", "country": "Malaysia", "usdMillion": 1633.24}]},
  "crudeShares": {"source": "TradeStat", "unit": "% of crude oil imports, by weight",
    "years": ["2017-18", "..."], "countries": [{"country": "Russia", "shares": [1.36, "..."]}]},
  "lngShares": {"source": "TradeStat", "unit": "% of LNG imports, by weight, over the twelve months up to each month",
@@ -94,7 +95,8 @@ A test compares this with Python's answers for every supplier.
   and Indian coal holds less energy, so coal's figure is on the low side. `provisional` applies to the year as a whole.
   From `cross.yearly_dependency`.
 - `bill`: US dollars can be added across fuels, tonnes can't. **A year with `months` under 12 is a part year:** say so, and never
-  compare it with a full one. From `cross.monthly_bills`.
+  compare it with a full one. `doubtful` lists records inside these totals whose value is far too high for their weight; they are kept as published.
+  From `cross.monthly_bills`.
 - `crudeShares`: complete years only. Russia, Iraq, Saudi Arabia and `Other`, which is everyone else together. From `com.supplier_mix`.
 - `lngShares`: Qatar, United States and Oman; the rest is not listed, so they don't add up to 100. Each point covers twelve
   months, so compare a point with the one twelve places before it. Made by `story_lng`.

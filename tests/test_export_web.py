@@ -59,12 +59,32 @@ def test_what_if_suppliers(fuel):
         assert s["bestYearTonnes"] == pytest.approx(best)
 
 
+def test_story_dependency_in_every_year():
+    """MoSPI's printed tables, then PPAC and the Ministry of Coal for the year MoSPI hasn't published."""
+    mospi = {(r["series"], r["financial_year"]): float(r["value"]) for r in rc.read("national_supply_annual")}
+    dug = {r["financial_year"]: float(r["value"]) for r in rc.read("coal_supply_annual") if r["series"] == "coal_production"}
+    bought = {r["financial_year"]: float(r["value"]) for r in rc.read("coal_import_official_annual")
+              if (r["category"], r["measure"], r["source"]) == ("total_coal", "quantity_mt", "Coal Directory 2024-25")}
+    share = lambda imports, own: pytest.approx(imports / (imports + own) * 100, abs=0.01)
+    years = FILES["story"]["dependency"]["years"]
+    assert [y["year"] for y in years] == [f"{y}-{(y + 1) % 100}" for y in range(2015, 2026)]
+    for y in years[:-1]:
+        name = y["year"]
+        assert y["crudeOil"] == share(mospi["crude_net_imports", name], mospi["crude_production", name]), name
+        assert y["naturalGas"] == share(mospi["gas_net_imports", name], mospi["gas_net_production", name]), name
+        assert y["coal"] == share(bought[name], dug[name]), name
+
+
 def test_story_dependency_in_the_latest_year():
     latest = FILES["story"]["dependency"]["years"][-1]
     window = range(2025 * 12 + 3, 2025 * 12 + 15)
     assert latest["year"] == "2025-26" and latest["provisional"]
     assert latest["crudeOil"] == pytest.approx(rc.dependency("crude_oil", window), abs=0.01)
     assert latest["naturalGas"] == pytest.approx(rc.dependency("natural_gas", window), abs=0.01)
+    dug = next(float(r["ytd"]) for r in rc.read("coal_production_monthly") if (r["year"], r["month"]) == ("2026", "3"))
+    bought = next(float(r["value"]) for r in rc.read("coal_import_official_annual")
+                  if (r["category"], r["measure"], r["financial_year"]) == ("total_coal", "quantity_mt", "2025-26"))
+    assert latest["coal"] == pytest.approx(bought / (bought + dug) * 100, abs=0.01)
 
 
 def test_story_bills_and_part_years():
@@ -114,10 +134,10 @@ def test_checks_that_caught_something():
     assert checks["partYear"]["wrongChangePercent"] == pytest.approx(rc.growth(russia(2017), russia(2016)), abs=0.1)
     assert checks["partYear"]["monthsHeldInYearBefore"] == 3
     coal = checks["southAfricanCoal"]
-    odd = rc.rows("coal", [2021 * 12], country="South Africa", category="steam")
-    i = coal["months"].index("2021-01")
-    assert coal["tonnes"][i] == rc.total(odd, "q")
-    assert coal["usdPerTonne"][i] == pytest.approx(rc.total(odd, "u") * 1e6 / rc.total(odd, "q"), abs=0.01)
+    for i, p in enumerate(range(2020 * 12 + 9, 2021 * 12 + 4)):  # October 2020 to April 2021
+        month = rc.rows("coal", [p], country="South Africa", category="steam")
+        assert coal["months"][i] == f"{p // 12}-{p % 12 + 1:02d}" and coal["tonnes"][i] == rc.total(month, "q")
+        assert coal["usdPerTonne"][i] == pytest.approx(rc.total(month, "u") * 1e6 / rc.total(month, "q"), abs=0.01)
     for y in checks["oilSources"]["years"]:
         months = range(year(y["year"]) * 12 + 3, year(y["year"]) * 12 + 15)
         assert y["tradeStat"] == pytest.approx(rc.total(rc.rows("crude_oil", months), "q") / 1e6, abs=1e-3)

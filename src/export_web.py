@@ -11,7 +11,7 @@ from pathlib import Path
 import pandas as pd
 
 from config import settings
-from config.commodity_config import KNOWN_SOURCE_ERRORS
+from config.commodity_config import KNOWN_SOURCE_ERRORS, PLAUSIBLE_USD_PER_TONNE
 from src.analytics import commodity as com
 from src.analytics import cross, scenario
 from src.analytics import indicators as ind
@@ -86,11 +86,19 @@ def story_dependency() -> dict:
     return {"source": "MoSPI, PPAC and Ministry of Coal", "unit": "% of supply that is imported", "years": years}
 
 
+def too_dear(records: pd.DataFrame) -> list[dict]:
+    """Suspect records whose value is far too high for their weight. They are in the bill, because it shows what was published."""
+    d = records[records.suspect]
+    price, highest = d.usd_million * 1e6 / d.quantity_tonnes, d.module.map(lambda m: PLAUSIBLE_USD_PER_TONNE[m][1])
+    return [{"year": com.year_label(r.period, "Financial"), "country": r.country, "usdMillion": number(r.usd_million, 2)}
+            for r in d[price > highest].itertuples()]
+
+
 def story_bill(records: pd.DataFrame) -> dict:
     yearly, months = com.yearly_sum(cross.monthly_bills(records, list(cross.NAMES), "usd_million") / 1e3, "Financial")
     years = [{"year": y, "months": int(months[y]), "crudeOil": number(r.crude_oil, 3), "lng": number(r.natural_gas, 3), "coal": number(r.coal, 3)}
              for y, r in yearly.iterrows()]
-    return {"source": "TradeStat", "unit": "US$ billion", "years": years}
+    return {"source": "TradeStat", "unit": "US$ billion", "years": years, "doubtful": too_dear(records)}
 
 
 def story_crude(records: pd.DataFrame) -> dict:
