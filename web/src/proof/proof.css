@@ -66,12 +66,12 @@
 .proof-count .proof-apart { margin-left: auto; color: var(--light); }
 
 /* Sources: the small print at the foot of the page. */
-.proof-sources { padding: 1.5rem var(--side); color: var(--quiet); font-size: 0.9375rem; }
+.proof-sources { padding: 1rem var(--side) min(2rem, 4vh); color: var(--quiet); font-size: 0.875rem; line-height: 1.4; }
 .proof-sources h2 { font-size: 1.125rem; font-weight: 800; color: var(--text); }
-.proof-sources > p { max-width: 75ch; margin-top: 0.4rem; }
-.proof-sources > .proof-maker { margin-top: 1.25rem; color: var(--text); }
-.proof-sources ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0.6rem 2rem; margin: 1rem 0 0; padding: 0; list-style: none; }
-.proof-sources li span { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.proof-sources > p { margin-top: 0.25rem; }
+.proof-sources > .proof-maker { margin-top: min(1.25rem, 2vh); color: var(--text); }
+.proof-sources ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); gap: 0.6rem 1.75rem; margin: min(1rem, 2vh) 0 0; padding: 0; list-style: none; }
+.proof-sources li span { display: flex; flex-wrap: wrap; gap: 0 1rem; }
 .proof-sources a { padding-block: 0.25rem; color: inherit; }
 .proof-sources a:hover { color: var(--light); }
 

@@ -2,6 +2,8 @@
 
 India buys nine out of every ten barrels of its oil from other countries. What would it lose if one of them stopped selling?
 
+**[Try it here](https://arpitkgupta.github.io/who-fuels-india/)**
+
 On this site, each country that sells India oil, gas or coal is a line of light. Click one and it goes dark. The page tells you
 how many days of imports are gone, and how much more the other countries would have to sell.
 
