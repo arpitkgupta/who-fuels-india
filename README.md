@@ -1,5 +1,12 @@
 # Who Fuels India?
 
+[![Live site](https://img.shields.io/badge/live_site-open-2b3a75)](https://arpitkgupta.github.io/who-fuels-india/)
+![Python 3.13](https://img.shields.io/badge/Python-3.13-2b3a75)
+![pandas](https://img.shields.io/badge/pandas-2b3a75)
+![React 19](https://img.shields.io/badge/React-19-2b3a75)
+![JavaScript](https://img.shields.io/badge/JavaScript-2b3a75)
+![SVG](https://img.shields.io/badge/SVG-2b3a75)
+
 India buys nine out of every ten barrels of its oil from other countries. What would it lose if one of them stopped selling?
 
 **[Try it here](https://arpitkgupta.github.io/who-fuels-india/)**
