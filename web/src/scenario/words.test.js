@@ -26,7 +26,7 @@ test('nobody fills the gap', () => {
 });
 
 test('a price rise makes the bill rise', () => {
-  expect(say('Russia', { priceRise: 30 }).bill).toMatch(/^If prices rose 30%, India's yearly bill would rise by US\$ \d+ billion/);
+  expect(say('Russia', { priceRise: 30 }).bill).toMatch(/^If prices rose 30%, India’s yearly bill would rise by US\$ \d+ billion/);
 });
 
 test('a part of the sales, and a part of the gap', () => {
@@ -39,7 +39,7 @@ test('a very small supplier never reads as zero', () => {
   const words = say('South Africa');
   expect(headline(words)).toBe('Without South Africa, less than a day of oil imports is gone.');
   expect(words.gap).toContain('less than 1% more');
-  expect(words.bill).toBe("If prices stayed the same, India's yearly bill would hardly change: by less than US$ 0.1 billion.");
+  expect(words.bill).toBe("If prices stayed the same, India’s yearly bill would hardly change: by less than US$ 0.1 billion.");
 });
 
 test('no sentence shows a broken number for any seller', () => {

@@ -1,22 +1,34 @@
 import { useEffect, useState } from 'react';
 import { loadData } from './loadData.js';
+import HowWeChecked from './proof/HowWeChecked.jsx';
+import RealFalls from './proof/RealFalls.jsx';
+import Sources from './proof/Sources.jsx';
+import Story from './story/Story.jsx';
+import WhatIf from './WhatIf.jsx';
+
+/** null while loading, then the file's contents, or 'failed'. */
+function useData(name) {
+  const [data, setData] = useState(null);
+  useEffect(() => { loadData(name).then(setData, () => setData('failed')); }, [name]);
+  return data;
+}
+
+function Loaded({ data, children }) {
+  if (data === 'failed') return <p className="notice" role="alert">These figures could not be loaded. Please refresh the page.</p>;
+  if (!data) return <p className="notice">Loading…</p>;
+  return children(data);
+}
 
 export default function App() {
-  const [whatIf, setWhatIf] = useState(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    loadData('what_if').then(setWhatIf, () => setFailed(true));
-  }, []);
-
-  if (failed) return <p role="alert">The figures could not be loaded. Please refresh the page.</p>;
-  if (!whatIf) return <p>Loading…</p>;
+  const whatIf = useData('what_if');
+  const story = useData('story');
+  const proof = useData('proof');
   return (
     <main>
-      <h1>Who fuels India?</h1>
-      <ul>
-        {whatIf.fuels.map((fuel) => <li key={fuel.id}>{fuel.label}: {fuel.suppliers.length} countries</li>)}
-      </ul>
+      <Loaded data={whatIf}>{(data) => <WhatIf data={data} />}</Loaded>
+      <Loaded data={story}>{(data) => <div id="story"><Story story={data} /></div>}</Loaded>
+      <Loaded data={proof}>{(data) => <><RealFalls proof={data} /><HowWeChecked checks={data.checks} /></>}</Loaded>
+      <Sources />
     </main>
   );
 }

@@ -56,6 +56,6 @@ function bill({ bill: before, newBill, replaced, priceRise }) {
   const change = newBill - before;
   const prices = priceRise > 0 ? `If prices rose ${priceRise}%` : 'If prices stayed the same';
   if (replaced < 100 && change < 0) return `${prices}, India would pay ${dollars(change)} less a year, but that is less fuel, not a saving.`;
-  if (Math.abs(change) < 100) return `${prices}, India's yearly bill would hardly change: by ${dollars(change)}.`;
-  return `${prices}, India's yearly bill would ${change > 0 ? 'rise' : 'fall'} by ${dollars(change)}.`;
+  if (Math.abs(change) < 100) return `${prices}, India’s yearly bill would hardly change: by ${dollars(change)}.`;
+  return `${prices}, India’s yearly bill would ${change > 0 ? 'rise' : 'fall'} by ${dollars(change)}.`;
 }
