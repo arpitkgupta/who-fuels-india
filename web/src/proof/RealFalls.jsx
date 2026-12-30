@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { countryInText } from '../scenario/words.js';
+import { useReached } from '../story/drawing.js';
 import { fallInWords, guessedRight, readFall } from './realFalls.js';
 import { fuelInText, millions, periodInText } from './text.js';
 import './proof.css';
@@ -7,8 +8,10 @@ import './proof.css';
 /** Three falls that really happened, against what the what-if rule would have said. `proof` is the whole of proof.json. */
 export default function RealFalls({ proof }) {
   const falls = proof.realFalls;
-  const [chosen, setChosen] = useState(0);
-  const fall = falls[chosen];
+  const [chosen, setChosen] = useState(null);
+  const chart = useRef(null);
+  const reached = useReached(chart);
+  const fall = falls[chosen ?? 0];
   const words = fallInWords(fall);
   const wrong = falls.filter((f) => !guessedRight(f)).length;
 
@@ -22,7 +25,7 @@ export default function RealFalls({ proof }) {
 
       <div className="proof-choices" role="group" aria-label="Choose a real fall">
         {falls.map((f, i) => (
-          <button key={f.country} type="button" aria-pressed={i === chosen} onClick={() => setChosen(i)}>
+          <button key={f.country} type="button" aria-pressed={f === fall} onClick={() => setChosen(i)}>
             {f.country}’s {fuelInText(f.fuel)}
           </button>
         ))}
@@ -33,10 +36,12 @@ export default function RealFalls({ proof }) {
           <p>{words.loss}</p>
           <p className="proof-score">The rule gave <strong>{words.score}</strong> of that to the right sellers.</p>
           <p>{words.most}</p>
-          <p>{words.miss}</p>
           <p className="proof-so">So read the what-if for the size of the problem, not for who would solve it.</p>
         </div>
-        <Gains fall={fall} source={proof.source} />
+        {/* A choice always replays the guess, then what happened: the key makes new bars. */}
+        <div ref={chart} className={chosen === null ? reached : 'drawing'}>
+          <Gains key={fall.country} fall={fall} source={proof.source} />
+        </div>
       </div>
     </section>
   );
@@ -51,11 +56,11 @@ function Gains({ fall, source }) {
   const title = `The ${gains.length} largest real gains, in million tonnes`;
 
   return (
-    <div>
+    <>
       <p className="proof-chart-title" aria-hidden="true">{title}</p>
       <div aria-hidden="true">
-        {gains.map((s) => (
-          <div className="proof-gain" key={s.country}>
+        {gains.map((s, i) => (
+          <div className="proof-gain" key={s.country} style={{ '--n': i }}>
             <span className="proof-name">{s.country}</span>
             <span className="proof-bar"><i className="proof-really" style={{ width: width(s.actualTonnes) }} /><b>{inMillions(s.actualTonnes)} really added</b></span>
             <span className="proof-bar"><i className="proof-expected" style={{ width: width(s.expectedTonnes) }} />{inMillions(s.expectedTonnes)} expected</span>
@@ -75,6 +80,6 @@ function Gains({ fall, source }) {
         Source: {source}, India’s customs records. {periodInText(fall.after)}, against {periodInText(fall.before)}. How much India
         bought in all changed too, so the gains need not add up to the loss.
       </p>
-    </div>
+    </>
   );
 }

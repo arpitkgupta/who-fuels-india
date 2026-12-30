@@ -31,3 +31,8 @@ test('the two oil counts still disagree, and by more than they used to', () => {
   expect(higher).toBe('TradeStat');
   for (const { gap } of earlier) expect(Math.abs(gap)).toBeLessThan(Math.abs(latest.gap) / 2);
 });
+
+test('"Three things the checks turned up"', () => {
+  render(<HowWeChecked checks={proof.checks} />);
+  expect(screen.getAllByRole('article')).toHaveLength(3);
+});

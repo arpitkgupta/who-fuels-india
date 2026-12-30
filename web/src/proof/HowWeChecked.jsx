@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { countryInText } from '../scenario/words.js';
+import { useReached } from '../story/drawing.js';
 import { gapInText, monthSlots, monthsHeld, readCoal, readOil } from './checks.js';
 import { fuelInText, millions, monthInText } from './text.js';
 import './proof.css';
@@ -8,6 +10,7 @@ export default function HowWeChecked({ checks }) {
   return (
     <section className="proof-checks" aria-labelledby="proof-checks-title">
       <h2 id="proof-checks-title">How we checked</h2>
+      <p className="proof-lead">Three things the checks turned up.</p>
       <PartYear check={checks.partYear} />
       <OddCoal check={checks.southAfricanCoal} />
       <TwoCounts check={checks.oilSources} />
@@ -17,13 +20,15 @@ export default function HowWeChecked({ checks }) {
 
 function PartYear({ check }) {
   const { country, fuel, year, tonnes, tonnesYearBefore, monthsHeldInYearBefore: held, wrongChangePercent } = check;
+  const strike = useRef(null);
+  const reached = useReached(strike);
   const wrong = `${Math.round(wrongChangePercent).toLocaleString('en-US')}%`;
   const slots = monthSlots(held);
   return (
     <article className="proof-check">
       <div className="proof-words">
         <h3 className="proof-wrong">
-          <span className="proof-verdict">Wrong:</span> <del>{wrong}</del>
+          <span className="proof-verdict">Wrong:</span> <del ref={strike} className={reached}>{wrong}</del>
         </h3>
         <p>
           An earlier version of this site said India bought {wrong} more {fuelInText(fuel)} from {countryInText(country)} in {year}. The records can’t show that.
