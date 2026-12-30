@@ -2,3 +2,4 @@
 .fuel-switch button { padding: 8px 0 6px; border-bottom: 2px solid transparent; color: var(--quiet); }
 .fuel-switch button:hover { color: var(--text); }
 .fuel-switch button[aria-pressed='true'] { color: var(--light); border-color: currentColor; }
+@media (forced-colors: active) { .fuel-switch [aria-pressed='false'] { border-color: Canvas; } }
