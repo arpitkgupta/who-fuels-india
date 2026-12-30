@@ -20,17 +20,20 @@
   .story .part-qatar .words { order: 1; }
   .story .part-qatar h2, .story .part-bill h2 { font-size: clamp(2rem, 3.5vw, 3.5rem); }
 }
-/* The words sit in the empty space over the older sellers' lines. */
+/* Russia is the big one. Its paragraph sits in the empty space over the older sellers' lines. */
+.story .part-russia { gap: 1.5rem; }
+.story .part-russia h2 { font-size: clamp(2.25rem, 5.4vw, 6.5rem); }
 @media (min-width: 1200px) {
-  .story .part-russia { padding-block: 5vh; }
-  .story .part-russia .words, .story .part-russia .picture { grid-area: 1 / 1; }
-  .story .part-russia .words { z-index: 1; width: 55%; align-self: start; }
+  .story .part-russia .words { display: contents; }
+  .story .part-russia .words p { grid-area: 2 / 1; z-index: 1; width: 47%; margin: 0; }
+  .story .part-russia .picture { grid-area: 2 / 1; }
 }
+.story .part-bill { min-height: 80vh; padding-block: 5vh; }
 
 /* Charts */
-.story text { fill: var(--text); font-size: 15px; }
+.story text { fill: var(--text); font-size: clamp(15px, 0.95vw, 18px); }
 .story .label { fill: var(--quiet); }
-.story .name { font-size: 20px; font-weight: 800; }
+.story .name { font-size: clamp(20px, 1.45vw, 28px); font-weight: 800; }
 .story .strong { fill: var(--text); font-weight: 800; }
 .story .lit { fill: var(--light); }
 .story .full { fill: var(--quiet); }
@@ -45,3 +48,29 @@
 .story .line-light { stroke: var(--light); stroke-width: 6; }
 .story .line-quiet { stroke: var(--quiet); stroke-width: 2.5; }
 .story .line-dark { stroke: var(--dark-line); stroke-width: 2.5; }
+
+/*
+ * Drawing. Every rule here is a start state, so a chart is finished wherever none of this runs. 'waiting' holds the first
+ * frame until the chart is reached. --n is the place in the queue. The two line charts are drawn by drawing.js.
+ */
+.story .halo { fill: var(--light); fill-opacity: 0.25; }
+.story .comes { transition: opacity 0.25s; }
+@media screen { .story .not-yet { opacity: 0; } }
+@media print {
+  .story .uncovering { clip-path: none; }
+  .story .uncovering ~ circle { display: none; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .story .waiting * { animation-play-state: paused !important; }
+  .story :is(.waiting, .drawing) :is(.fills, .rises) { transform-box: fill-box; transform-origin: bottom; animation: rise 0.5s cubic-bezier(0.3, 0, 0.2, 1) backwards; }
+  .story :is(.waiting, .drawing) .runs { transform-box: fill-box; transform-origin: left; animation: run 0.08s linear calc(1.35s + var(--n) * 0.08s) backwards; }
+  .story :is(.waiting, .drawing) :is(.lands, .hoop-lit) { animation: appear 0.3s backwards; }
+  .story :is(.waiting, .drawing) .fills { animation-delay: calc(var(--n) * 0.09s); }
+  .story :is(.waiting, .drawing) .hoop-lit { animation-delay: calc(0.15s + var(--n) * 0.09s); }
+  .story .part-barrels :is(.waiting, .drawing) .lands { animation-delay: calc(0.4s + var(--n) * 0.09s); }
+  .story :is(.waiting, .drawing) .rises { animation-delay: calc(var(--n) * 0.08s); }
+  .story .part-bill :is(.waiting, .drawing) .lands { animation-delay: calc(0.4s + var(--n) * 0.08s); }
+}
+@keyframes rise { from { transform: scaleY(0); } }
+@keyframes run { from { transform: scaleX(0); } }
+@keyframes appear { from { opacity: 0; } }

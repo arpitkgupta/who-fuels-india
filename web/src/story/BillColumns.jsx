@@ -1,51 +1,54 @@
 import ChartTable from './ChartTable.jsx';
-import { useWidth } from './chart.js';
+import { between, useChartSize } from './chart.js';
+import { useReached } from './drawing.js';
 import { billFigures, billion } from './figures.js';
 
-const HEIGHT = 500;
-const BASE = HEIGHT - 34;
 const TOP = 64;
 
 export default function BillColumns({ bill }) {
-  const [ref, width] = useWidth();
+  const [ref, width, windowHeight] = useChartSize();
+  const stage = useReached(ref);
   const { years, latest, dearest } = billFigures(bill);
+  const height = between(400, windowHeight * 0.52, 580);
+  const base = height - 34;
   const step = width / years.length;
   const narrow = step < 62;
   const w = step * 0.72;
-  const y = (total) => BASE - (total / dearest.total) * (BASE - TOP);
+  const y = (total) => base - (total / dearest.total) * (base - TOP);
   const partYears = years.filter((v) => !v.full);
 
   return (
-    <figure className="picture" ref={ref}>
-      <svg width={width} height={HEIGHT} aria-hidden="true">
+    <figure className={`picture ${stage}`} ref={ref}>
+      <svg width={width} height={height} aria-hidden="true">
         {years.map((v, i) => {
           const middle = i * step + step / 2;
           const marked = v === latest || v === dearest;
+          // A part year only fades in: rising beside the full ones would compare them.
           const kind = v === latest ? 'lit' : v === dearest ? 'full' : v.full ? 'empty' : 'dashed';
           return (
-            <g key={v.year}>
-              <rect className={kind} x={middle - w / 2} y={y(v.total)} width={w} height={BASE - y(v.total)} />
+            <g key={v.year} style={{ '--n': v === latest ? i + 4 : i }}>
+              <rect className={`${kind} ${v.full ? 'rises' : 'lands'}`} x={middle - w / 2} y={y(v.total)} width={w} height={base - y(v.total)} />
               {v.full && (
-                <text className={marked ? 'name' : 'label'} x={middle} y={y(v.total) - 10} textAnchor="middle">{Math.round(v.total)}</text>
+                <text className={marked ? 'name lands' : 'label lands'} x={middle} y={y(v.total) - 10} textAnchor="middle">{Math.round(v.total)}</text>
               )}
-              {v === dearest && <text className="label" x={middle} y={y(v.total) - 34} textAnchor="middle">dearest year</text>}
+              {v === dearest && <text className="label lands" x={middle} y={y(v.total) - 34} textAnchor="middle">dearest year</text>}
               {!v.full && !narrow && (
-                <text className="label" textAnchor="middle" y={y(v.total) - 28}>
+                <text className="label lands" textAnchor="middle" y={y(v.total) - 28}>
                   <tspan x={middle}>{Math.round(v.total)} in</tspan><tspan x={middle} dy="18">{v.months} months</tspan>
                 </text>
               )}
               {!v.full && narrow && (
-                <text className="label" transform={`translate(${middle + 5} ${y(v.total) - 8}) rotate(-90)`}>
+                <text className="label lands" transform={`translate(${middle + 5} ${y(v.total) - 8}) rotate(-90)`}>
                   {Math.round(v.total)} in {v.months} months
                 </text>
               )}
               {(step > 58 || marked) && (
-                <text className={marked ? 'label strong' : 'label'} x={middle} y={HEIGHT - 10} textAnchor="middle">{narrow && !marked ? v.year.slice(2) : v.year}</text>
+                <text className={marked ? 'label strong' : 'label'} x={middle} y={height - 8} textAnchor="middle">{narrow && !marked ? v.year.slice(2) : v.year}</text>
               )}
             </g>
           );
         })}
-        <line className="axis" x1="0" x2={width} y1={BASE} y2={BASE} />
+        <line className="axis" x1="0" x2={width} y1={base} y2={base} />
       </svg>
       <ChartTable caption="What India paid for imported crude oil, LNG and coal, in billions of US dollars"
         columns={['Year', 'Crude oil', 'LNG', 'Coal', 'Together']}

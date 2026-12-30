@@ -1,17 +1,28 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
-/** The real width of a chart in pixels, so its text keeps its size on every screen. */
-export function useWidth() {
+/** The chart's real width in pixels, so its text keeps its size, and the window's height, so it can fill a big screen. */
+export function useChartSize() {
   const ref = useRef(null);
-  const [width, setWidth] = useState(1000);
-  useEffect(() => {
-    if (!window.ResizeObserver) return undefined;
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)));
-    observer.observe(ref.current);
-    return () => observer.disconnect();
+  const [size, setSize] = useState({ width: 1000, windowHeight: 0 });
+
+  useLayoutEffect(() => {
+    // Not innerHeight: on a phone that changes when the address bar slides away, and every chart would jump.
+    const measure = () => setSize((old) => {
+      const width = ref.current.clientWidth || old.width;
+      const windowHeight = document.documentElement.clientHeight;
+      return width === old.width && windowHeight === old.windowHeight ? old : { width, windowHeight };
+    });
+    measure();
+    window.addEventListener('resize', measure);
+    const observer = window.ResizeObserver && new ResizeObserver(measure);
+    observer?.observe(ref.current);
+    return () => { window.removeEventListener('resize', measure); observer?.disconnect(); };
   }, []);
-  return [ref, width];
+
+  return [ref, size.width, size.windowHeight];
 }
+
+export const between = (least, value, most) => Math.min(most, Math.max(least, value));
 
 /** Moves labels down just enough that no two are closer than `gap`. Takes and returns heights in the same order. */
 export function spread(heights, gap) {
