@@ -8,14 +8,33 @@
 /* Starts at a fixed height, so the fuel names stay put when the sentences change. */
 .what-if-words { padding-top: clamp(1rem, 13vh, 9rem); }
 .what-if h1 { margin: 1.1rem 0 0.9rem; font-size: clamp(2rem, 3.9vw, 4rem); font-weight: 800; line-height: 1.03; letter-spacing: -0.03em; }
-.what-if h1 em { color: var(--light); font-style: normal; }
+.what-if .what-if-lost { display: block; font-size: clamp(1.6rem, 2.3vw, 2.9rem); line-height: 1.1; letter-spacing: -0.015em; }
+.what-if-lost em {
+  display: block; position: relative; width: max-content;
+  color: var(--light); font-size: 2.7em; font-style: normal; line-height: 1; letter-spacing: -0.04em; white-space: nowrap;
+}
+.what-if-lost em[data-counting] { color: transparent; }
+.what-if-lost em[data-counting]::after {
+  content: attr(data-counting);
+  content: attr(data-counting) / ''; /* not for screen readers */
+  position: absolute; inset: 0 auto auto 0;
+  color: var(--light); font-variant-numeric: tabular-nums;
+}
 .what-if-words p { max-width: 38ch; margin-bottom: 0.7rem; font-size: clamp(1rem, 1.35vw, 1.25rem); }
+.what-if-words .what-if-invite { margin-bottom: 1.1rem; font-size: clamp(1.25rem, 1.85vw, 2rem); font-weight: 700; line-height: 1.2; }
 .what-if-words .what-if-more { color: var(--quiet); font-size: 1rem; }
 .what-if-choice { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; margin-top: 1rem; }
 .what-if-choice button { padding: 0.4rem 0; border-bottom: 2px solid transparent; color: var(--quiet); }
 .what-if-choice [aria-pressed='true'] { border-color: var(--light); color: var(--text); font-weight: 700; }
-.what-if-picture { grid-column: 2; grid-row: 1 / 3; }
+/* Its height never depends on the words, or a longer sentence would move the countries away from under the mouse. */
+.what-if-picture { grid-column: 2; grid-row: 1 / 3; height: max(520px, 100vh - 6.6rem); }
 .what-if-next { grid-column: 1; grid-row: 2; align-self: end; margin-bottom: 0.6rem; }
-.what-if-source { grid-column: 1 / -1; max-width: 125ch; color: var(--quiet); font-size: 0.8125rem; }
+.what-if-source { grid-column: 1 / -1; color: var(--quiet); font-size: 0.8125rem; }
 
-@media (max-width: 50rem) { .what-if { display: block; } .what-if-words { padding-top: 0; } }
+/* These sentences are in the page from the click; they are only seen when the picture gets to them. */
+@media (prefers-reduced-motion: no-preference) {
+  .what-if-later { animation: what-if-show .4s var(--after) ease-out backwards; }
+}
+@keyframes what-if-show { from { opacity: 0; } }
+
+@media (max-width: 50rem) { .what-if { display: block; } .what-if-picture { height: 520px; } .what-if-words { padding-top: 0; } }

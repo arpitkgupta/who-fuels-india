@@ -9,7 +9,12 @@ import WhatIf from './WhatIf.jsx';
 /** null while loading, then the file's contents, or 'failed'. */
 function useData(name) {
   const [data, setData] = useState(null);
-  useEffect(() => { loadData(name).then(setData, () => setData('failed')); }, [name]);
+  useEffect(() => {
+    let wanted = true; // React's development mode asks twice, and a second copy would start the picture's movement again
+    const keep = (result) => { if (wanted) setData(result); };
+    loadData(name).then(keep, () => keep('failed'));
+    return () => { wanted = false; };
+  }, [name]);
   return data;
 }
 
