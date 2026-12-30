@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { daysOf, linesFor } from './flow/layout.js';
 import { LOSS, STILL, lossAt, wantsNoMovement } from './flow/movement.js';
+import { countryInText } from './scenario/words.js';
 
 const FUEL = { crude_oil: 'oil', lng: 'liquefied gas', coking_coal: 'coking coal', other_coal: 'other coal' };
 
@@ -11,12 +13,12 @@ const GAP_SAID = LOSS + STILL;
  * The words beside the picture. `lost` holds the sentences for the country that is off, or null.
  * `plays` is false when the page opens on a switched-off country: then everything is simply there.
  */
-export default function Words({ fuel, off, lost, days, plays }) {
+export default function Words({ fuel, off, lost, days, plays, heading }) {
   const key = `${fuel.id} ${off}`; // a new country is a new story; only changing who fills the gap is not
   const arrives = plays ? 'what-if-later' : undefined;
   return (
     <div aria-live="polite">
-      <h1>
+      <h1 ref={heading} tabIndex={-1}>
         {lost ? (
           <span key={key} className="what-if-lost">
             {lost.before}<Days text={lost.days} days={days} counts={plays} /><span className={arrives} style={after(LOSS)}>{lost.after}</span>
@@ -38,6 +40,22 @@ export default function Words({ fuel, off, lost, days, plays }) {
         </>
       )}
     </div>
+  );
+}
+
+/** The answer to pointing at a line. It is outside the live region, so a moving mouse doesn't make a screen reader talk. */
+export function Pointed({ fuel, name }) {
+  const { total, lines } = linesFor(fuel);
+  const line = lines.find((l) => l.name === name);
+  if (!line) return <p className="what-if-pointed" />;
+  const who = countryInText(name);
+  const days = daysOf(line.tonnes, total);
+  return (
+    <p className="what-if-pointed">
+      <strong>{who[0].toUpperCase() + who.slice(1)}</strong> {line.countries.length === 1 ? 'sells' : 'together sell'}{' '}
+      {days < 0.5 ? 'less than one' : Math.round(days)} of the 365 days of {FUEL[fuel.id]} India imports in a year.
+      {line.switchable && ' Click to switch it off.'}
+    </p>
   );
 }
 

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { readAddress, writeAddress } from './address.js';
+import { writeAddress } from './address.js';
 import Flow from './flow/Flow.jsx';
 import FuelSwitch from './flow/FuelSwitch.jsx';
 import { linesFor } from './flow/layout.js';
 import { cut } from './scenario/cut.js';
 import { inWords } from './scenario/words.js';
-import Words, { WhoFills } from './Words.jsx';
+import Words, { Pointed, WhoFills } from './Words.jsx';
 import './what-if.css';
 
 const monthName = (month) => new Date(`${month}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -17,13 +17,14 @@ function tradingHubs(fuel) {
 }
 
 /** The first screen: switch off a seller, see the picture and the words change together. */
-export default function WhatIf({ data }) {
-  const [view, setView] = useState(() => readAddress(window.location.search, data.fuels));
-  const [arrivedWith] = useState(view);
-  const plays = view !== arrivedWith;
+export default function WhatIf({ data, view, onView, plays, heading }) {
+  const [near, setNear] = useState(null); // the country pointed at, by mouse or by keyboard
   const [filled, setFilled] = useState(true);
   const fuel = data.fuels.find((f) => f.id === view.fuelId);
   const result = view.off ? cut(fuel, view.off, { replaced: filled ? 100 : 0 }) : null;
+
+  // The click is the answer now, so the pointing ends until the visitor points again.
+  const choose = (next) => { setNear(null); onView(next); };
 
   useEffect(() => {
     window.history.replaceState(null, '', window.location.pathname + writeAddress(view, data.fuels) + window.location.hash);
@@ -32,11 +33,20 @@ export default function WhatIf({ data }) {
   return (
     <section className="what-if">
       <div className="what-if-words">
-        <FuelSwitch fuels={data.fuels} current={fuel.id} onChange={(fuelId) => setView({ fuelId, off: null })} />
-        <Words fuel={fuel} off={view.off} lost={result && inWords(fuel, result)} days={result?.days} plays={plays} />
+        <FuelSwitch fuels={data.fuels} current={fuel.id} onChange={(fuelId) => choose({ fuelId, off: null })} />
+        <Words fuel={fuel} off={view.off} lost={result && inWords(fuel, result)} days={result?.days} plays={plays} heading={heading} />
+        {!result && <Pointed fuel={fuel} name={near} />}
         {result && <WhoFills filled={filled} onChange={setFilled} plays={plays} />}
       </div>
-      <div className="what-if-picture"><Flow fuel={fuel} result={result} onToggle={(country) => setView({ ...view, off: view.off === country ? null : country })} /></div>
+      <div className="what-if-picture">
+        <Flow
+          fuel={fuel}
+          result={result}
+          near={near}
+          onPoint={setNear}
+          onToggle={(country) => choose({ ...view, off: view.off === country ? null : country })}
+        />
+      </div>
       <a className="what-if-next" href="#story">How India got here ↓</a>
       <p className="what-if-source">
         A scenario, not a forecast. It starts from what India imported from {monthName(data.window.from)} to {monthName(data.window.to)}

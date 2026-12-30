@@ -1,17 +1,20 @@
 import { memo, useMemo } from 'react';
 import { arrange, daysOf, daysText, extraText, extraTonnes, linesFor } from './layout.js';
-import Line from './Line.jsx';
+import Line, { pointing } from './Line.jsx';
 import { useMovement } from './useMovement.js';
 import { useSize } from './useSize.js';
 import './Flow.css';
 
-/** The picture. It draws the answer it is given: the page works out `result` and remembers what is off. */
-export default function Flow({ fuel, result, onToggle }) {
+/**
+ * The picture. It draws the answer it is given: the page works out `result`, and remembers what is off and what is pointed at
+ * (`near`), so that the words can answer too.
+ */
+export default function Flow({ fuel, ...rest }) {
   // A new fuel is a new picture, so nothing moves from one fuel's lines to another's.
-  return <Picture key={fuel.id} fuel={fuel} result={result} onToggle={onToggle} />;
+  return <Picture key={fuel.id} fuel={fuel} {...rest} />;
 }
 
-function Picture({ fuel, result, onToggle }) {
+function Picture({ fuel, result, near = null, onPoint, onToggle }) {
   const [stage, size] = useSize();
   const picture = useMemo(() => linesFor(fuel), [fuel]);
   const { centre, hub, pixelsPerTonne, places, scale } = useMemo(
@@ -24,7 +27,7 @@ function Picture({ fuel, result, onToggle }) {
 
   return (
     <div className="flow" ref={stage} style={{ '--scale': scale }} role="group" aria-label="Countries that sell India this fuel. Press one to switch it off.">
-      <svg aria-hidden="true">
+      <svg aria-hidden="true" className={near && !result ? 'flow-pointing' : undefined}>
         <defs>
           <radialGradient id="flow-glow">
             <stop offset="0" stopColor="#ffd98a" />
@@ -49,6 +52,8 @@ function Picture({ fuel, result, onToggle }) {
             width={line.tonnes * pixelsPerTonne}
             extra={shown.extra[n] * pixelsPerTonne}
             state={shown}
+            near={near === line.name}
+            onPoint={(pointed) => onPoint?.(pointed ? line.name : null)}
             onClick={line.switchable ? () => onToggle(line.name) : undefined}
           />
         ))}
@@ -63,6 +68,8 @@ function Picture({ fuel, result, onToggle }) {
           off={supplier === line.name}
           days={daysOf(line.tonnes, picture.total)}
           extraDays={shown.filling ? daysOf(shown.extra[n], picture.total) : 0}
+          near={near === line.name}
+          onPoint={onPoint}
           onToggle={onToggle}
         />
       ))}
@@ -85,7 +92,7 @@ function endState({ total, lines }, result) {
 }
 
 // A name doesn't change while its line moves, so it isn't drawn again for every frame.
-const Label = memo(function Label({ line, place, off, days, extraDays, onToggle }) {
+const Label = memo(function Label({ line, place, off, days, extraDays, near, onPoint, onToggle }) {
   const words = (
     <>
       <span className="flow-name">{place.text}</span>{' '}
@@ -94,10 +101,14 @@ const Label = memo(function Label({ line, place, off, days, extraDays, onToggle 
         : <span className="flow-days">{off ? 'off' : daysText(days)}</span>}
     </>
   );
-  const position = { left: place.x, top: place.y };
-  if (!line.switchable) return <div className="flow-label" style={position}>{words}</div>;
+  const shared = {
+    className: near ? 'flow-label flow-near' : 'flow-label',
+    style: { left: place.x, top: place.y },
+    ...pointing((pointed) => onPoint?.(pointed ? line.name : null)),
+  };
+  if (!line.switchable) return <div {...shared}>{words}</div>;
   return (
-    <button type="button" className="flow-label" style={position} aria-pressed={off} onClick={() => onToggle(line.name)}>
+    <button type="button" {...shared} onFocus={() => onPoint?.(line.name)} onBlur={() => onPoint?.(null)} aria-pressed={off} onClick={() => onToggle(line.name)}>
       {words}
     </button>
   );

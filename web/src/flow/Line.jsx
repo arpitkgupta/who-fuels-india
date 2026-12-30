@@ -2,11 +2,17 @@ import { memo } from 'react';
 
 const visible = (width) => Math.max(1, width); // under a pixel, a line would disappear
 
+/** A finger can't point without pressing, so only a mouse or a pen counts. */
+export const pointing = (onPoint) => ({
+  onPointerEnter: (event) => { if (event.pointerType !== 'touch') onPoint(true); },
+  onPointerLeave: () => onPoint(false),
+});
+
 /**
  * One country's line. It is drawn lying flat, from the country at 0 to India at `length`, and then turned into place,
  * so everything that moves along it only has to move sideways.
  */
-export default function Line({ n, from, to, width, extra, state, onClick, near }) {
+export default function Line({ n, from, to, width, extra, state, near, onPoint, onClick }) {
   const length = Math.hypot(to.x - from.x, to.y - from.y);
   const turn = (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI;
   const [darkFrom, darkTo] = state.dark[n].map((part) => part * length);
@@ -15,7 +21,7 @@ export default function Line({ n, from, to, width, extra, state, onClick, near }
   const classes = ['flow-line', onClick && 'flow-switch', near && 'flow-near'].filter(Boolean).join(' ');
 
   return (
-    <g className={classes} transform={`translate(${from.x} ${from.y}) rotate(${turn})`} style={{ '--n': n }} onClick={onClick}>
+    <g className={classes} transform={`translate(${from.x} ${from.y}) rotate(${turn})`} style={{ '--n': n }} {...pointing(onPoint)} onClick={onClick}>
       <Bar className="flow-touch" to={length} width={Math.max(24, width)} />
       {darkTo > darkFrom && <path className="flow-off" d={`M${darkFrom} 0H${darkTo}`} />}
       <clipPath id={`flow-lit-${n}`}>

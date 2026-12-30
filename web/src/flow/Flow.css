@@ -3,6 +3,9 @@
 .flow-hub { fill: var(--glow); }
 .flow-india { fill: var(--night); font-weight: 900; font-size: calc(25px * var(--scale)); text-anchor: middle; dominant-baseline: central; }
 .flow-now { fill: var(--light); transition: fill .15s; }
+.flow-near .flow-now { fill: #ffd08a; }
+.flow-line { transition: opacity .15s; }
+.flow-pointing .flow-line:not(.flow-near) { opacity: .35; }
 .flow-extra { fill: var(--strain); }
 .flow-off { stroke: var(--dark-line); stroke-width: 2; stroke-dasharray: 2 8; }
 .flow-touch { fill: none; pointer-events: all; }
@@ -12,7 +15,7 @@
 .flow-name { display: block; white-space: pre; }
 .flow-days { display: block; white-space: nowrap; color: var(--quiet); font-size: calc(14px * var(--scale)); font-weight: 500; }
 .flow-more { color: var(--strain); font-weight: 700; }
-button.flow-label:hover .flow-name { text-decoration: underline; text-underline-offset: 3px; }
+.flow-near .flow-name { text-decoration: underline; text-underline-offset: 3px; }
 .flow-label[aria-pressed='true'] { color: var(--dark-line); }
 .flow-label[aria-pressed='true'] .flow-name { text-decoration: line-through; }
 
