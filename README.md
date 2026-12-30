@@ -9,12 +9,12 @@ how many days of imports are gone, and how much more the other countries would h
 
 ![The first screen with Russia switched off](docs/first-screen.png)
 
-## Built with
-
-- Python and pandas, to collect 1,716 downloads, clean them into 15 tables and compare the official sources with each other
-- React and JavaScript, for the page and the what-if, which runs in the browser with no server
-- SVG and CSS, for the picture, the charts and their movement, without a chart library
-- pytest and Vitest: 204 tests, including one that checks that Python and JavaScript give the same 490 answers
+| Built with | Used for |
+|---|---|
+| Python, pandas | collecting 1,716 downloads, cleaning them into 15 tables and comparing the official sources |
+| React, JavaScript | the page and the what-if, which runs in the browser with no server |
+| SVG, CSS | the picture, the charts and their movement, drawn without a chart library |
+| pytest, Vitest | 204 tests; one checks that Python and JavaScript give the same 490 answers |
 
 ## Try this
 
