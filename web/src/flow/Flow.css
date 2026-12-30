@@ -3,6 +3,11 @@
 .flow-hub { fill: var(--glow); }
 .flow-india { fill: var(--night); font-weight: 900; font-size: 25px; text-anchor: middle; dominant-baseline: central; }
 .flow-now { stroke: var(--light); }
+.flow-extra { stroke: var(--strain); }
+.flow-off { stroke: var(--dark-line); stroke-width: 2; stroke-dasharray: 2 8; }
+.flow-touch { stroke: transparent; }
+.flow-switch { cursor: pointer; }
+.flow-switch:hover .flow-now { stroke: #ffc979; }
 
 /* Dark marks that travel along the line, towards India. */
 .flow-moving { stroke: var(--night); stroke-dasharray: 3 25; stroke-linecap: round; opacity: .7; animation: flow-in 1.6s linear infinite; }
@@ -11,6 +16,9 @@
 .flow-label { position: absolute; transform: translate(-50%, -50%); text-align: center; font-size: 15px; font-weight: 700; line-height: 18px; }
 .flow-name { display: block; white-space: pre; }
 .flow-days { display: block; white-space: nowrap; color: var(--quiet); font-size: 14px; font-weight: 500; }
+button.flow-label:hover .flow-name { text-decoration: underline; text-underline-offset: 3px; }
+.flow-label[aria-pressed='true'] { color: var(--dark-line); }
+.flow-label[aria-pressed='true'] .flow-name { text-decoration: line-through; }
 
 @media (prefers-reduced-motion: reduce) {
   .flow-moving { animation: none; }
