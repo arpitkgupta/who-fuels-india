@@ -7,7 +7,8 @@ Two other ideas were tried with the same figures: pipes joining into one, and 36
 
 ## The first screen
 
-- Words on the left, the picture on the right. On a narrow screen, words first and the picture under them.
+- Words on the left, the picture on the right. On a phone the number is above the picture and the sentences are below it,
+  so the picture stays still after a tap.
 - One big sentence. Before a click it asks "Who fuels India?". After one it says what India lost, in **days of imports**.
 - A line's width is the amount: 130 days is always drawn ten times as wide as 13. The day count is written beside every country,
   because widths at different angles are hard to compare by eye.
