@@ -26,23 +26,14 @@ test.each(data.fuels)('gives the same answers as Python: $id', (fuel) => {
   }
 });
 
-const supplier = (country, tonnes, usdMillion, bestYearTonnes) => ({ country, tonnes, usdMillion, bestYearTonnes });
-
 test('imports without a country count in the total but never fill the gap', () => {
-  const fuel = {
-    label: 'Test', suppliers: [supplier('A', [50, 0], [5, 0], 50), supplier('B', [20, 20], [2, 2], 45)],
-    unspecified: { tonnes: [10, null], usdMillion: [1, null] },
-  };
+  const supplier = (country, tonnes, usdMillion, elsewhereUsdMillion, bestYearTonnes) => ({ country, tonnes, usdMillion, elsewhereUsdMillion, bestYearTonnes });
+  const fuel = { label: 'Test', suppliers: [supplier('A', 50, 5, 6, 50), supplier('B', 40, 4, 4, 45)], unspecified: { tonnes: 10, usdMillion: 1 } };
   const result = cut(fuel, 'A');
   expect(result.days).toBeCloseTo(50 / 100 * 365);
   expect(result.extra).toEqual({ B: 50 });
   expect(result.covered).toBeCloseTo(10);
-  expect(result.newBill).toBeCloseTo(result.bill);
-});
-
-test('uses the usual price for a month when nobody else sold any', () => {
-  const fuel = { label: 'Test', suppliers: [supplier('A', [10, 10], [1, 1], 20), supplier('B', [null, 10], [null, 3], 10)], unspecified: null };
-  expect(cut(fuel, 'A').newBill).toBeCloseTo(3 + 20 * 0.3);
+  expect([result.bill, result.newBill]).toEqual([10, 11]);
 });
 
 test('refuses a country that is not a seller', () => {

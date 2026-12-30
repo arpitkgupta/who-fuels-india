@@ -35,24 +35,22 @@ def test_meta_counts():
 
 @pytest.mark.parametrize("fuel", FILES["what_if"]["fuels"], ids=lambda f: f["id"])
 def test_what_if_suppliers(fuel):
-    good = [r for r in rows(fuel["id"], LATEST) if not r["suspect"]]
-    expected = rc.by_country(good, "q")
-    expected.pop("Unspecified", None)
-    tonnes = {s["country"]: sum(t or 0 for t in s["tonnes"]) for s in fuel["suppliers"]}
-    assert tonnes == pytest.approx(expected)
-    assert list(tonnes.values()) == sorted(tonnes.values(), reverse=True)
-
-    cells = collections.defaultdict(lambda: [0.0, 0.0])
-    for r in good:
-        cells[r["country"], r["p"]][0] += r["q"]
-        cells[r["country"], r["p"]][1] += r["u"]
     history = [r for r in rows(fuel["id"]) if not r["suspect"]]
+    good = [r for r in history if r["p"] in LATEST]
+    expected = rc.by_country(good, "q")
+    assert "Unspecified" not in expected and fuel["unspecified"] is None
+    assert {s["country"]: s["tonnes"] for s in fuel["suppliers"]} == pytest.approx(expected)
+    tonnes = [s["tonnes"] for s in fuel["suppliers"]]
+    assert tonnes == sorted(tonnes, reverse=True)
+
     for s in fuel["suppliers"]:
-        for i, p in enumerate(LATEST):
-            if (s["country"], p) in cells:
-                assert [s["tonnes"][i], s["usdMillion"][i]] == pytest.approx(cells[s["country"], p], abs=1e-3)
-            else:
-                assert s["tonnes"][i] is None and s["usdMillion"][i] is None  # missing is not zero
+        own, others = ([r for r in good if (r["country"] == s["country"]) == yes] for yes in (True, False))
+        assert s["usdMillion"] == pytest.approx(rc.total(own, "u"), abs=0.006)
+        elsewhere = 0
+        for p in LATEST:
+            sold = [r for r in others if r["p"] == p]
+            elsewhere += rc.total([r for r in own if r["p"] == p], "q") * rc.total(sold, "u") / rc.total(sold, "q")
+        assert s["elsewhereUsdMillion"] == pytest.approx(elsewhere, abs=1e-3)
         by_month = collections.Counter()
         for r in history:
             if r["country"] == s["country"]:
@@ -124,17 +122,3 @@ def test_checks_that_caught_something():
         months = range(year(y["year"]) * 12 + 3, year(y["year"]) * 12 + 15)
         assert y["tradeStat"] == pytest.approx(rc.total(rc.rows("crude_oil", months), "q") / 1e6, abs=1e-3)
         assert y["ppac"] == pytest.approx(rc.window_sum(rc.PPAC["crude_import", "quantity"], months) / 1000, abs=1e-3)
-
-
-def test_table_holds_every_record():
-    expected = collections.defaultdict(lambda: [0.0, 0.0, False])
-    for fuel in PARTS:
-        for r in rows(fuel):
-            cell = expected[fuel, r["country"], rc.fy(r["p"])]
-            cell[0] += r["q"]
-            cell[1] += r["u"]
-            cell[2] |= r["suspect"]
-    shown = {(f, c, year(y)): [q, u, s] for f, c, y, q, u, s in FILES["table"]["rows"]}
-    assert shown.keys() == expected.keys()
-    for key, (q, u, s) in shown.items():
-        assert [q, u] == pytest.approx(expected[key][:2], abs=0.006) and s == expected[key][2]

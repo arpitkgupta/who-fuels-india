@@ -22,6 +22,8 @@ def test_headlines_are_still_true():
     assert share("crude_oil", FY(2021), "Russia") < 3
     s = rc.by_country(rc.rows("crude_oil", FY(2025)), "q")
     assert max(s, key=s.get) == "Russia"
+    s = rc.by_country(rc.rows("crude_oil", FY(2021)), "q")
+    assert max(s, key=s.get) == "Iraq"  # "the largest seller before"
     s = rc.by_country(rc.rows("natural_gas", LATEST), "q")
     assert max(s, key=s.get) != "Qatar"
     assert all(share("natural_gas", FY(y), "Qatar") > 35 for y in range(2017, 2026))  # "for years close to half"

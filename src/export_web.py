@@ -56,28 +56,24 @@ def meta(records: pd.DataFrame) -> dict:
             "sourceFiles": len(com.load("source_files"))}
 
 
-def supplier_months(clean: pd.DataFrame, country: str, window: pd.PeriodIndex) -> dict:
-    """Tonnes and US$ million by month. None is a month without a record."""
-    g = clean[clean.country.eq(country)].groupby("period")[["quantity_tonnes", "usd_million"]].sum().reindex(window)
-    return {"tonnes": numbers(g.quantity_tonnes, 3), "usdMillion": numbers(g.usd_million, 2)}
-
-
 def what_if(records: pd.DataFrame) -> dict:
-    """Everything `scenario.cut` needs, so the browser can do the same arithmetic."""
+    """What the browser needs to repeat `scenario.cut`, as totals: the monthly records themselves are not ours to publish."""
     window = cross.every_month()[-12:]
     fuels = []
     for fuel, (label, _, _) in FUELS.items():
         imports = pick(records, fuel)
         clean = imports[~imports.suspect & imports.period.isin(window)]
+        total = clean.groupby("country").agg(iso3=("iso3", "first"), tonnes=("quantity_tonnes", "sum"), usd=("usd_million", "sum"))
         best = scenario.best_year(imports, window[-1])
-        names = com.by_supplier(clean, window, "quantity").index
-        code = clean.drop_duplicates("country").set_index("country").iso3
-        suppliers = [{"country": c, "iso3": code[c], **supplier_months(clean, c, window), "bestYearTonnes": number(best[c], 3)}
-                     for c in names if c != ind.NO_ORIGIN]
-        unnamed = supplier_months(clean, ind.NO_ORIGIN, window) if ind.NO_ORIGIN in names else None
+        suppliers = []
+        for c in com.by_supplier(clean, window, "quantity").index.drop(ind.NO_ORIGIN, errors="ignore"):
+            gone = scenario.cut(imports, window, c, 100)
+            suppliers.append({"country": c, "iso3": total.iso3[c], "tonnes": number(total.tonnes[c], 3), "usdMillion": number(total.usd[c], 2),
+                              "elsewhereUsdMillion": number(gone.new_bill - gone.bill + total.usd[c], 4), "bestYearTonnes": number(best[c], 3)})
+        unnamed = {"tonnes": number(total.tonnes[ind.NO_ORIGIN], 3), "usdMillion": number(total.usd[ind.NO_ORIGIN], 2)} if ind.NO_ORIGIN in total.index else None
         fuels.append({"id": fuel, "label": label, "revisableFrom": revisable_from(imports[imports.period.isin(window)]),
                       "suppliers": suppliers, "unspecified": unnamed})
-    return {"source": "TradeStat", "window": [str(p) for p in window], "fuels": fuels}
+    return {"source": "TradeStat", "window": span(window), "fuels": fuels}
 
 
 def story_dependency() -> dict:
@@ -160,23 +156,10 @@ def proof(records: pd.DataFrame) -> dict:
             "checks": {"partYear": part_year_mistake(records), "southAfricanCoal": south_african_coal(records), "oilSources": oil_sources(records)}}
 
 
-def table(records: pd.DataFrame) -> dict:
-    """Imports by fuel, country and financial year, as published. A missing row means no record."""
-    held = pd.Series([com.year_label(p, "Financial") for p in cross.every_month()]).value_counts()
-    rows = []
-    for fuel in FUELS:
-        d = pick(records, fuel)
-        g = d.assign(year=[com.year_label(p, "Financial") for p in d.period]).groupby(["country", "year"])
-        sums = g.agg(tonnes=("quantity_tonnes", "sum"), usd=("usd_million", "sum"), suspect=("suspect", "any"))
-        rows += [[fuel, c, y, number(r.tonnes, 3), number(r.usd, 2), bool(r.suspect)] for (c, y), r in sums.iterrows()]
-    return {"source": "TradeStat", "columns": ["fuel", "country", "year", "tonnes", "usdMillion", "suspect"],
-            "years": [{"year": y, "months": int(held[y])} for y in sorted(held.index)], "rows": rows}
-
-
 def build() -> dict[str, dict]:
     """File name (without .json) -> contents."""
     records = cross.traded(com.load("imports_monthly"))
-    return {"meta": meta(records), "what_if": what_if(records), "story": story(records), "proof": proof(records), "table": table(records)}
+    return {"meta": meta(records), "what_if": what_if(records), "story": story(records), "proof": proof(records)}
 
 
 def write(files: dict[str, dict], folder: Path) -> None:

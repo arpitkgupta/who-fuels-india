@@ -1,16 +1,15 @@
 # The files the site reads
 
-`python -m src.export_web` writes five JSON files to `web/public/data/` from the clean tables in
+`python -m src.export_web` writes four JSON files to `web/public/data/` from the clean tables in
 `data/processed`. The site reads these and nothing else. Every figure on a page comes from one of them,
 or is worked out from one by the what-if arithmetic below.
 
 | File | Used by | Size |
 |---|---|---|
 | `meta.json` | any page that says how much data is behind it | under 1 KB |
-| `what_if.json` | the picture and the what-if | 24 KB |
+| `what_if.json` | the picture and the what-if | 13 KB |
 | `story.json` | the story | 5 KB |
 | `proof.json` | "Does this rule work?" and "How we checked" | 10 KB |
-| `table.json` | the table and its download. Load it only when that part is opened | 59 KB |
 
 ## Rules for every file
 
@@ -37,34 +36,33 @@ replace the other. Countries are named as in `data/reference/countries.csv`; `is
 
 ```json
 {"source": "TradeStat",
- "window": ["2025-11", "2025-12", "...", "2026-10"],
+ "window": {"from": "2025-11", "to": "2026-10"},
  "fuels": [
    {"id": "crude_oil", "label": "Crude oil", "revisableFrom": "2026-04",
     "suppliers": [
       {"country": "Russia", "iso3": "RUS",
-       "tonnes": [7712601.208, 5782981.271, "..."],
-       "usdMillion": [3722.14, 2714.02, "..."],
-       "bestYearTonnes": 90572280.127}],
+       "tonnes": 88463237.306, "usdMillion": 59585.48, "elsewhereUsdMillion": 58377.0799, "bestYearTonnes": 90572280.127}],
     "unspecified": null}]}
 ```
 
 | Field | Meaning |
 |---|---|
-| `window` | the twelve months the scenario starts from, oldest first |
+| `window` | the twelve months the scenario starts from |
 | `label` | the fuel's name on the page |
 | `revisableFrom` | from this month on, TradeStat may still revise its figures. `null` if none |
 | `suppliers` | every named country with more than 0 tonnes in the window, largest first |
-| `tonnes`, `usdMillion` | twelve values in the order of `window`. `null` is a month without a record |
+| `tonnes`, `usdMillion` | totals over the window |
+| `elsewhereUsdMillion` | what its cargoes would have cost at the price the others charged in the same month |
 | `bestYearTonnes` | its largest twelve months in a row since January 2017. What it has sold, not what it could sell |
 | `unspecified` | imports whose country isn't named, with `tonnes` and `usdMillion`; `null` if there are none. It counts in the total, but it is not a country: it can't be switched off and never fills a gap |
 
 Records whose weight and value cannot both be right (`suspect`) are left out, as in `scenario.py`.
-Made by `what_if`, with `scenario.best_year`.
+Totals only: the monthly records belong to DGCI&S (see `source_register.md`). Made by `what_if`, with `scenario.best_year` and `scenario.cut`.
 
 ### The what-if arithmetic
 
 The browser does what `cut` in `src/analytics/scenario.py` does. A supplier sells `fall` % less, `replaced` % of that is
-bought from the others, and every price goes up by `priceRise` %. Count `null` as 0 when adding.
+bought from the others, and every price goes up by `priceRise` %.
 
 1. `total` = all tonnes in the window, `unspecified` included. `own` = the chosen supplier's tonnes.
 2. `lost` = own x fall / 100. `replacedTonnes` = lost x replaced / 100.
@@ -73,9 +71,9 @@ bought from the others, and every price goes up by `priceRise` %. Count `null` a
 5. `rise` = replacedTonnes / rest x 100: how much more every other supplier must sell, %.
 6. `room` = bestYearTonnes less its tonnes now, at least 0. `covered` = sum of the smaller of extra and room / sum of extra x 100.
    It is `null` when nothing is replaced.
-7. `bill` = all US$ million in the window. For each month, the others' price = their US$ / their tonnes, `unspecified`
-   included; in a month when they sold nothing, use their price over the whole window.
-   `newBill` = (bill - own US$ x fall / 100 + sum over months of own tonnes x that price x fall / 100 x replaced / 100) x (1 + priceRise / 100).
+7. `bill` = all US$ million in the window. `newBill` = (bill - own US$ x fall / 100 + `elsewhereUsdMillion` x fall / 100 x replaced / 100)
+   x (1 + priceRise / 100). Python works out `elsewhereUsdMillion` month by month, because a yearly average made a seller look dear
+   when its cargoes only fell in dear months.
 
 A test compares this with Python's answers for every supplier.
 
@@ -127,18 +125,6 @@ The titles of the story parts are fixed words. `test_headlines_are_still_true` f
   the year before. `wrongChangePercent` is that wrong answer: never show it as a real change.
 - `southAfricanCoal`: steam coal in the odd month and three months either side. The record is kept as published.
 - `oilSources`: two official counts of the same oil; `gap` is TradeStat less PPAC. The cause isn't known. From `com.source_gap`.
-
-## table.json
-
-```json
-{"source": "TradeStat", "columns": ["fuel", "country", "year", "tonnes", "usdMillion", "suspect"],
- "years": [{"year": "2026-27", "months": 7}],
- "rows": [["crude_oil", "Algeria", "2017-18", 1963346.0, 867.19, false]]}
-```
-
-Every fuel, country and year with a record, as published: suspect records are included, and `suspect` is `true` where a row
-holds one. So a total here can differ from `what_if.json`. A missing row means no record. `Unspecified` can appear as a
-country. Mark years with fewer than 12 `months`. Made by `table`.
 
 ## Changing this
 
