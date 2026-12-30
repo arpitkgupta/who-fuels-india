@@ -1,25 +1,33 @@
-.flow { position: relative; width: 100%; height: 100%; min-height: 520px; }
+.flow { position: relative; width: 100%; height: 100%; min-height: 520px; content-visibility: auto; /* no movement while it is off the screen */ }
 .flow svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .flow-hub { fill: var(--glow); }
-.flow-india { fill: var(--night); font-weight: 900; font-size: 25px; text-anchor: middle; dominant-baseline: central; }
-.flow-now { stroke: var(--light); }
-.flow-extra { stroke: var(--strain); }
+.flow-india { fill: var(--night); font-weight: 900; font-size: calc(25px * var(--scale)); text-anchor: middle; dominant-baseline: central; }
+.flow-now { fill: var(--light); transition: fill .15s; }
+.flow-extra { fill: var(--strain); }
 .flow-off { stroke: var(--dark-line); stroke-width: 2; stroke-dasharray: 2 8; }
-.flow-touch { stroke: transparent; }
+.flow-touch { fill: none; pointer-events: all; }
 .flow-switch { cursor: pointer; }
-.flow-switch:hover .flow-now { stroke: #ffc979; }
 
-/* Dark marks that travel along the line, towards India. */
-.flow-moving { stroke: var(--night); stroke-dasharray: 3 25; stroke-linecap: round; opacity: .7; animation: flow-in 1.6s linear infinite; }
-@keyframes flow-in { to { stroke-dashoffset: -28; } }
-
-.flow-label { position: absolute; transform: translate(-50%, -50%); text-align: center; font-size: 15px; font-weight: 700; line-height: 18px; }
+.flow-label { position: absolute; transform: translate(-50%, -50%); text-align: center; font-size: calc(15px * var(--scale)); font-weight: 700; line-height: calc(18px * var(--scale)); }
 .flow-name { display: block; white-space: pre; }
-.flow-days { display: block; white-space: nowrap; color: var(--quiet); font-size: 14px; font-weight: 500; }
+.flow-days { display: block; white-space: nowrap; color: var(--quiet); font-size: calc(14px * var(--scale)); font-weight: 500; }
+.flow-more { color: var(--strain); font-weight: 700; }
 button.flow-label:hover .flow-name { text-decoration: underline; text-underline-offset: 3px; }
 .flow-label[aria-pressed='true'] { color: var(--dark-line); }
 .flow-label[aria-pressed='true'] .flow-name { text-decoration: line-through; }
 
-@media (prefers-reduced-motion: reduce) {
-  .flow-moving { animation: none; }
+/* Every rule outside this block draws the finished picture, so nothing is missing where the movement doesn't run. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Light that travels to India. The speed is the same on every line: only the width means an amount. */
+  .flow-moving { animation: flow-travel 2.1s linear infinite, flow-show .5s 1.1s backwards; animation-delay: calc(var(--n) * -.77s), 1.1s; }
+
+  /* A new picture: the lines run in, the largest first, and India lights up as they reach it. */
+  .flow-arrives { animation: flow-run-in .7s cubic-bezier(.3, 0, .2, 1) calc(var(--n) * 50ms) backwards; }
+  .flow-glow { animation: flow-light-up 1s .25s ease-in-out backwards; }
 }
+@media (prefers-reduced-motion: reduce) { .flow-moving { display: none; } }
+
+@keyframes flow-travel { to { transform: translateX(150px); } }
+@keyframes flow-show { from { opacity: 0; } }
+@keyframes flow-run-in { from { transform: scaleX(0); } }
+@keyframes flow-light-up { from { opacity: .35; } }

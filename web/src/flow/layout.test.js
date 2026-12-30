@@ -7,6 +7,12 @@ const answers = JSON.parse(readFileSync('src/scenario/python-answers.json'));
 const sum = (values) => values.reduce((a, b) => a + (b ?? 0), 0);
 const allOff = (fuel, supplier) => answers[fuel.id].find((a) => a.supplier === supplier && a.fall === 100 && a.replaced === 100);
 
+test('the picture grows with a big screen and stays as it is on a small one', () => {
+  const scale = (width, height) => arrange(linesFor(fuels[0]), width, height).scale;
+  expect([scale(360, 520), scale(802, 660), scale(3000, 2000)]).toEqual([1, 1, 1.5]);
+  expect(scale(1127, 1002)).toBeCloseTo(1.43, 2);
+});
+
 describe.each(fuels)('$label', (fuel) => {
   const picture = linesFor(fuel);
   const { total, lines } = picture;
@@ -31,7 +37,7 @@ describe.each(fuels)('$label', (fuel) => {
     }
   });
 
-  test.each([[860, 620], [860, 520], [360, 520]])('no label is cut off or touches another at %i x %i', (width, height) => {
+  test.each([[860, 620], [860, 520], [360, 520], [1127, 1002]])('no label is cut off or touches another at %i x %i', (width, height) => {
     const labels = arrange(picture, width, height).places.map((place) => place.label);
     labels.forEach((a, n) => {
       expect(a.x - a.width / 2, a.text).toBeGreaterThanOrEqual(0);

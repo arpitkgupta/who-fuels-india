@@ -61,12 +61,12 @@ const NARROWEST_LABEL = 78; // room for "under 1 day"
 const GAP = 9; // between a label and its line
 const EDGE = 7; // corner labels lean out this far past the straight ones
 
-function labelFor(line, longest) {
+function labelFor(line, longest, scale) {
   const rows = wrap(line.name, longest);
   return {
     text: rows.join('\n'),
-    width: Math.max(NARROWEST_LABEL, ...rows.map((row) => row.length * LETTER)),
-    height: (rows.length + 1) * ROW,
+    width: Math.max(NARROWEST_LABEL, ...rows.map((row) => row.length * LETTER)) * scale,
+    height: (rows.length + 1) * ROW * scale,
   };
 }
 
@@ -76,12 +76,15 @@ function labelFor(line, longest) {
  */
 export function arrange({ total, lines }, width, height) {
   const narrow = width < 600;
-  const hub = narrow ? 36 : 59;
+  // On a big screen everything grows together, or the lines would look thin in all that space.
+  const scale = narrow ? 1 : Math.min(1.5, Math.max(1, Math.min(width, height) / 700));
+  const gap = GAP * scale;
+  const hub = narrow ? 36 : 59 * scale;
   const centre = { x: width / 2, y: height / 2 };
-  const pixelsPerTonne = (narrow ? 80 : 135) / total;
-  const labels = lines.map((line) => labelFor(line, narrow ? 10 : 13));
-  const reachX = width / 2 - EDGE - GAP - Math.max(...labels.map((label) => label.width));
-  const reachY = height / 2 - EDGE - GAP - Math.max(...labels.map((label) => label.height));
+  const pixelsPerTonne = (narrow ? 80 : 135 * scale) / total;
+  const labels = lines.map((line) => labelFor(line, narrow ? 10 : 13, scale));
+  const reachX = width / 2 - EDGE - gap - Math.max(...labels.map((label) => label.width));
+  const reachY = height / 2 - EDGE - gap - Math.max(...labels.map((label) => label.height));
 
   const places = directions(lines, total).map((angle, n) => {
     const label = labels[n];
@@ -92,10 +95,10 @@ export function arrange({ total, lines }, width, height) {
     const back = (Math.abs(x) * label.width + Math.abs(y) * label.height) / 2;
     return {
       start: { x: centre.x + x * start, y: centre.y + y * start },
-      label: { ...label, x: centre.x + x * (start + GAP + back), y: centre.y + y * (start + GAP + back) },
+      label: { ...label, x: centre.x + x * (start + gap + back), y: centre.y + y * (start + gap + back) },
     };
   });
-  return { centre, hub, pixelsPerTonne, places };
+  return { centre, hub, pixelsPerTonne, places, scale };
 }
 
 /** Wide lines get more of the circle, so that neighbours don't run into each other before they reach India. */

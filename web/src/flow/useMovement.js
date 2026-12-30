@@ -1,7 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { MOVEMENT_ENDS, stateAt } from './movement.js';
-
-const wantsNoMovement = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+import { movementEnds, stateAt, wantsNoMovement } from './movement.js';
 
 /** Moves from what is on the screen now to `target` whenever `target` changes, and returns what to draw. */
 export function useMovement(target) {
@@ -15,11 +13,13 @@ export function useMovement(target) {
     if (wantsNoMovement()) { show(target); return undefined; }
 
     const began = performance.now();
-    let frame = requestAnimationFrame(function step() {
+    const ends = movementEnds(from, target);
+    const step = () => {
       const ms = performance.now() - began;
       show(stateAt(from, target, ms));
-      if (ms < MOVEMENT_ENDS) frame = requestAnimationFrame(step);
-    });
+      if (ms < ends) frame = requestAnimationFrame(step);
+    };
+    let frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
   }, [target]);
 
