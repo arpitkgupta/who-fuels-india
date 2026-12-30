@@ -6,12 +6,6 @@ import { billFigures, crudeFigures, daysIn, dependencyFigures, lngFigures } from
 const read = (name) => JSON.parse(readFileSync(`public/data/${name}.json`));
 const story = read('story');
 const { fuels } = read('what_if');
-const table = read('table');
-
-/** Largest named seller of crude oil in a year, from the full table: story.json puts most countries under "Other". */
-const largestCrudeSeller = (year) =>
-  table.rows.filter(([fuel, country, y]) => fuel === 'crude_oil' && y === year && country !== 'Unspecified')
-    .reduce((best, row) => (row[3] > best[3] ? row : best))[1];
 
 // The next four tests guard words that are written by hand. If new data breaks one, rewrite the sentence.
 test('"Nine in ten barrels", "coal went the other way", "India digs most of its own"', () => {
@@ -27,8 +21,9 @@ test('"Russia went from almost nothing to first place", "Iraq, the largest selle
   const { before, now } = crudeFigures(story.crudeShares);
   const russia = story.crudeShares.countries.find((c) => c.country === 'Russia').shares;
   expect(Math.max(...russia.slice(0, before.index + 1))).toBeLessThan(3);
-  expect(largestCrudeSeller(before.year)).toBe('Iraq');
-  expect(largestCrudeSeller(now.year)).toBe('Russia');
+  // story.json puts most countries under "Other", so tests/test_story.py checks these two against every country.
+  expect(before.Iraq).toBeGreaterThan(before['Saudi Arabia']);
+  expect(now.Russia).toBeGreaterThan(now.Iraq);
 });
 
 test('"In one year, Qatar’s share fell"', () => {
