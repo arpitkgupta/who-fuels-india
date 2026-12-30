@@ -1,0 +1,47 @@
+.story .part {
+  position: relative; /* keeps the hidden tables inside their own part */
+  min-height: 100vh;
+  padding: 9vh var(--side);
+  display: grid;
+  align-content: center;
+  gap: 2.5rem 4vw;
+}
+.story .part > * { min-width: 0; }
+.story h2 { font-size: clamp(2rem, 4.2vw, 4rem); font-weight: 800; line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+.story .words p { margin-top: 1.1rem; font-size: clamp(1rem, 1.4vw, 1.25rem); max-width: 60ch; text-wrap: pretty; }
+.story .picture { margin: 0; }
+.story svg { display: block; overflow: visible; }
+.story figcaption { margin-top: 1rem; font-size: 0.875rem; color: var(--quiet); max-width: 95ch; }
+
+/* Each idea has its own arrangement. */
+@media (min-width: 900px) {
+  .story .part-bill { grid-template-columns: 4fr 7fr; align-items: center; }
+  .story .part-qatar { grid-template-columns: 7fr 4fr; align-items: center; }
+  .story .part-qatar .words { order: 1; }
+  .story .part-qatar h2, .story .part-bill h2 { font-size: clamp(2rem, 3.5vw, 3.5rem); }
+}
+/* The words sit in the empty space over the older sellers' lines. */
+@media (min-width: 1200px) {
+  .story .part-russia { padding-block: 5vh; }
+  .story .part-russia .words, .story .part-russia .picture { grid-area: 1 / 1; }
+  .story .part-russia .words { z-index: 1; width: 55%; align-self: start; }
+}
+
+/* Charts */
+.story text { fill: var(--text); font-size: 15px; }
+.story .label { fill: var(--quiet); }
+.story .name { font-size: 20px; font-weight: 800; }
+.story .strong { fill: var(--text); font-weight: 800; }
+.story .lit { fill: var(--light); }
+.story .full { fill: var(--quiet); }
+.story .empty { fill: var(--dark-line); fill-opacity: 0.45; }
+.story .dashed { fill: none; stroke: var(--quiet); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.story .barrel { fill: none; stroke: var(--dark-line); stroke-width: 2; }
+.story .hoop { stroke: var(--dark-line); stroke-width: 2; }
+.story .hoop-lit { stroke: var(--night); stroke-width: 3; stroke-opacity: 0.55; }
+.story .axis, .story .drop { stroke: var(--dark-line); stroke-width: 1.5; }
+.story .drop { stroke-dasharray: 3 6; }
+.story path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.story .line-light { stroke: var(--light); stroke-width: 6; }
+.story .line-quiet { stroke: var(--quiet); stroke-width: 2.5; }
+.story .line-dark { stroke: var(--dark-line); stroke-width: 2.5; }

@@ -1,0 +1,57 @@
+import ChartTable from './ChartTable.jsx';
+import { linePath, spread, useWidth } from './chart.js';
+import { lngFigures, monthName, percent } from './figures.js';
+
+const HEIGHT = 540;
+const BASE = HEIGHT - 34;
+const TOP = 40;
+const STYLE = { Qatar: 'line-light', 'United States': 'line-quiet', Oman: 'line-dark' };
+
+export default function LngLines({ lngShares }) {
+  const [ref, width] = useWidth();
+  const { now, before, yearly } = lngFigures(lngShares);
+  const { months, countries } = lngShares;
+  const highest = Math.max(...countries.flatMap((c) => c.shares));
+  const right = width - 162;
+  const x = (i) => (i / now.index) * right;
+  const y = (share) => BASE - (share / highest) * (BASE - TOP);
+  const names = spread(countries.map((c) => y(now[c.country])), 24);
+  const januaries = months.map((month, i) => ({ month, i })).filter(({ month }) => month.endsWith('-01'));
+  const every = right / januaries.length < 44 ? 3 : 1;
+
+  return (
+    <figure className="picture" ref={ref}>
+      <svg width={width} height={HEIGHT} aria-hidden="true">
+        <line className="axis" x1="0" x2={right} y1={BASE} y2={BASE} />
+        {januaries.map(({ month, i }, n) => (
+          <g key={month}>
+            <line className="axis" x1={x(i)} x2={x(i)} y1={BASE} y2={BASE + 6} />
+            {n % every === 0 && <text className="label" x={x(i)} y={BASE + 26} textAnchor="middle">{month.slice(0, 4)}</text>}
+          </g>
+        ))}
+        {[...countries].reverse().map((c) => (
+          <path key={c.country} className={STYLE[c.country]} d={linePath(c.shares.map((s, i) => [x(i), y(s)]))} />
+        ))}
+        <line className="drop" x1={x(before.index)} x2={x(before.index)} y1={y(before.Qatar)} y2={BASE} />
+        <circle className="lit" cx={x(before.index)} cy={y(before.Qatar)} r="7" />
+        <circle className="lit" cx={x(now.index)} cy={y(now.Qatar)} r="7" />
+        <text className="name lit" x={x(before.index)} y={y(before.Qatar) - 36} textAnchor="middle">{percent(before.Qatar)}</text>
+        {width > 500 && (
+          <text className="label" x={x(before.index)} y={y(before.Qatar) - 16} textAnchor="middle">{monthName(before.month)}</text>
+        )}
+        {countries.map((c, i) => (
+          <text key={c.country} className={c.country === 'Qatar' ? 'name lit' : 'label'} x={right + 16} y={names[i] + 6}>
+            {c.country} {percent(now[c.country])}
+          </text>
+        ))}
+      </svg>
+      <ChartTable caption="Who sells India its LNG: share of imports by weight, over twelve months"
+        columns={['Twelve months to', ...countries.map((c) => c.country)]}
+        rows={yearly.map((p) => [monthName(p.month), ...countries.map((c) => percent(p[c.country]))])} />
+      <figcaption>
+        {lngShares.unit}. Source: {lngShares.source}, {monthName(months[0])} to {monthName(now.month)}. The newest months
+        can still be revised. Other sellers aren’t drawn, so these don’t add up to 100%.
+      </figcaption>
+    </figure>
+  );
+}
