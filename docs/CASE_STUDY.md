@@ -15,9 +15,12 @@ one action: switch off a country. Everything else on the page explains or tests 
 ## Decisions that mattered
 
 **Two sources are never treated as one.** TradeStat lists countries and goes back to 2017. PPAC, the oil ministry's data office, has national
-totals. An early version used one for some years and the other for the rest, so two years couldn't be compared. Now each figure uses one source for every year it compares.
+totals. An early version used one for some years and the other for the rest, so two years couldn't be compared. Now TradeStat is never joined to another source. Yearly oil and gas supply does
+join the statistics ministry's figures with PPAC's, because the two match in both years they share, and a test checks that.
 
 **No record is not zero.** If a country has no record, showing 0 would claim it sold nothing.
+
+**Sellers aren't always producers.** Customs records name the country declared. Singapore is India's fourth-largest seller of coking coal, but it is a trading hub.
 
 **Tonnes of different fuels are never added.** A tonne of coal holds less energy than a tonne of oil. The bills are added, because they share a currency.
 

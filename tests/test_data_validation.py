@@ -51,7 +51,7 @@ def test_compare_grades_differences():
     assert compare(a, b, ["k"], "", "", "").result.tolist() == ["match", "minor", "material"]
 
 
-needs_data = pytest.mark.skipif(not (settings.PROCESSED / "reconciliation.csv").exists(), reason="run the pipeline first")
+needs_data = pytest.mark.skipif(not (settings.PROCESSED / "reconciliation.csv").exists(), reason="the government tables are not in this copy")
 
 
 @needs_data
@@ -92,7 +92,7 @@ def test_every_module_covers_every_month():
     assert south_africa[["year", "month"]].values.tolist() == [[2021, 1]]
 
 
-@pytest.mark.skipif(not settings.FETCH_LOG.exists(), reason="raw files are not in the repository")
+@pytest.mark.skipif(not settings.FETCH_LOG.exists(), reason="the original downloads are not in this copy")
 def test_raw_files_match_their_logged_checksums():
     """A changed raw file means the archive was edited after download."""
     with open(settings.FETCH_LOG, encoding="utf-8") as f:

@@ -22,7 +22,7 @@ It's arithmetic on past records, not a forecast. I tested its rule on three fall
 of the lost fuel with the right sellers. So it's useful for how big a problem is, and weak on who would solve it. The site
 says this too.
 
-The figures come from 1,716 files on Indian government websites. Along the way the checks found an official record with coal
+The figures come from 1,716 downloads, nearly all of them from Indian government websites. Along the way the checks found an official record with coal
 at US$ 11 a tonne, when the months around it were US$ 57 to 84. They also found that two official counts of the same oil
 are 13.2 million tonnes apart. I don't know why, so the site shows both.
 
