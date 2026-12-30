@@ -15,7 +15,7 @@ flowchart LR
 ```
 
 Python does the work with the data. The site is plain files with no server, because the data changes only when it's collected
-again. One what-if has to run in the browser, so it's written twice, and a test keeps the two equal.
+again. The what-if has to run in the browser, so it's written twice, and a test keeps the two equal.
 
 | Part | Where |
 |---|---|

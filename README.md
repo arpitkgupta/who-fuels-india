@@ -2,8 +2,8 @@
 
 India buys nine out of every ten barrels of its oil from other countries. What would it lose if one of them stopped selling?
 
-This site lets you find out. Each country that sells India oil, gas or coal is a line of light. Click one and it goes dark. The page
-tells you how many days of imports are gone, and shows how much more every other country would have to sell.
+On this site, each country that sells India oil, gas or coal is a line of light. Click one and it goes dark. The page tells you
+how many days of imports are gone, and how much more the other countries would have to sell.
 
 ![The first screen with Russia switched off](docs/first-screen.png)
 
@@ -19,12 +19,11 @@ to 31% in 2025-26.
 ## Can you trust it?
 
 It's arithmetic on past records, not a forecast. I tested its rule on three falls that really happened. It put 64%, 52% and 38%
-of the lost fuel with the right sellers. So it's useful for how big a problem is, and weak on who would solve it. The site
-says this too.
+of the lost fuel with the right sellers. Use it to see how big a problem is. Don't rely on it for who would solve it.
 
-The figures come from 1,716 downloads, nearly all of them from Indian government websites. Along the way the checks found an official record with coal
-at US$ 11 a tonne, when the months around it were US$ 57 to 84. They also found that two official counts of the same oil
-are 13.2 million tonnes apart. I don't know why, so the site shows both.
+The figures come from 1,716 downloads, nearly all of them from Indian government websites. The checks found an official record
+with coal at US$ 11 a tonne, when the months around it were US$ 57 to 84. Two official counts of the same oil are also
+13.2 million tonnes apart. I don't know why, so the site shows both.
 
 ## Run it
 

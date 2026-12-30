@@ -8,7 +8,7 @@ or is worked out from one by the what-if arithmetic below.
 |---|---|---|
 | `meta.json` | any page that says how much data is behind it | under 1 KB |
 | `what_if.json` | the picture and the what-if | 13 KB |
-| `story.json` | the story | 5 KB |
+| `story.json` | the story | 6 KB |
 | `proof.json` | "Does this rule work?" and "How we checked" | 10 KB |
 
 ## Rules for every file
@@ -30,7 +30,7 @@ replace the other. Countries are named as in `data/reference/countries.csv`; `is
 ```
 
 `importRecords`: customs records of crude oil, LNG and coal; one record is one tariff code, country and month.
-`sourceFiles`: official files downloaded, of every kind. Made by `meta`.
+`sourceFiles`: downloads of every kind, including replies that said there was no trade. Made by `meta`.
 
 ## what_if.json
 

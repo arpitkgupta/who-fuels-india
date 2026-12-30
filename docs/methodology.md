@@ -14,8 +14,8 @@
 Differences are graded match (within 0.5%), minor (within 5%) or material, and
 kept in `reconciliation.csv`. Neither figure is altered.
 
-LNG and coal checks compare data with one origin (DGCIS). They prove that this
-project read and converted the data correctly, not that the data is right. The
+LNG and coal checks compare data with one origin (DGCIS). They show that this
+project read and converted the data correctly. They can't show that the data is right. The
 PPAC crude comparison is the only one between separately compiled figures.
 
 ## Tariff codes
@@ -262,4 +262,4 @@ negative or missing values, periods, country names, page totals and unit values.
 - Supplier concentration uses the country declared at customs, not always the producer.
 - Import prices include freight and insurance; world benchmarks do not.
 - Most figures rest on one origin, customs data. Agreement with the Ministry of Coal and
-  PPAC's LNG table shows correct reading, not independent confirmation.
+  PPAC's LNG table shows that the data was read correctly. It doesn't confirm it independently.
