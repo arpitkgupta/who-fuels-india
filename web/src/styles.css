@@ -1,0 +1,26 @@
+/* Colours and type are explained in docs/design.md. */
+:root {
+  --night: #0a1230;
+  --text: #eef0fa;
+  --quiet: #b4bcdf;
+  --dark-line: #7580ae;
+  --light: #ffb545;
+  --strain: #ff6b3d;
+  --glow: #fff3d6;
+  --side: 4vw;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--text);
+  font: 500 1rem/1.45 'Red Hat Display Variable', Arial, sans-serif;
+}
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: var(--light); }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 4px; }
+
+/* For screen readers only. */
+.hidden-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
