@@ -1,3 +1,4 @@
+import { usePhone } from '../Fold.jsx';
 import Barrels from './Barrels.jsx';
 import BillColumns from './BillColumns.jsx';
 import CrudeLines from './CrudeLines.jsx';
@@ -59,10 +60,9 @@ function Russia({ crudeShares, onTry }) {
 
 function Qatar({ lngShares, onTry }) {
   const { now, before, lowestUntilThen } = lngFigures(lngShares);
-  return (
-    <Part id="qatar" title={`In one year, Qatar’s share of India’s LNG fell from ${percent(before.Qatar)} to ${percent(now.Qatar)}.`}
-      chart={<LngLines lngShares={lngShares} />}>
-      <p>LNG is natural gas cooled until it is liquid, so that a ship can carry it.</p>
+  const phone = usePhone();
+  const more = (
+    <>
       <p>
         Until {monthName(before.month)}, Qatar had always sold India more than {Math.floor(lowestUntilThen)}% of it over any twelve
         months on this chart. In the twelve months to {monthName(now.month)} it was {percent(now.Qatar)}.
@@ -71,6 +71,13 @@ function Qatar({ lngShares, onTry }) {
         Over the same year the United States went from {percent(before['United States'])} to {percent(now['United States'])}, and Oman
         from {percent(before.Oman)} to {percent(now.Oman)}. The records show the change, not the reason for it.
       </p>
+    </>
+  );
+  return (
+    <Part id="qatar" title={`In one year, Qatar’s share of India’s LNG fell from ${percent(before.Qatar)} to ${percent(now.Qatar)}.`}
+      chart={<LngLines lngShares={lngShares} more={phone && more} />}>
+      <p>LNG is natural gas cooled until it is liquid, so that a ship can carry it.</p>
+      {!phone && more}
       <TryLink onTry={onTry} fuelId="lng" off="Qatar">Switch Qatar’s gas off today</TryLink>
     </Part>
   );

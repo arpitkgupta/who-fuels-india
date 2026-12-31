@@ -1,3 +1,4 @@
+import Fold from '../Fold.jsx';
 import { useId } from 'react';
 import ChartTable from './ChartTable.jsx';
 import { useChartSize } from './chart.js';
@@ -66,9 +67,11 @@ export default function Barrels({ dependency }) {
         rows={dependency.years.map((y) => [
           y.provisional ? `${y.year}, provisional` : y.year, percent(y.crudeOil), percent(y.naturalGas), percent(y.coal)])} />
       <figcaption>
-        Source: {dependency.source}, {first.year} to {now.year}. Years run from April to March.
-        {provisional.length > 0 && ` Provisional: ${provisional.join(' and ')}.`} Coal is counted by weight. Indian coal holds less
-        energy, so by energy the imported part would be larger.
+        <Fold label="About these figures">
+          Source: {dependency.source}, {first.year} to {now.year}. Years run from April to March.
+          {provisional.length > 0 && ` Provisional: ${provisional.join(' and ')}.`} Coal is counted by weight. Indian coal holds less
+          energy, so by energy the imported part would be larger.
+        </Fold>
       </figcaption>
     </figure>
   );

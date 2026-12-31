@@ -111,6 +111,23 @@
 @media (max-width: 760px) {
   .proof-first { padding-top: 4rem; }
   .proof-fall, .proof-check { grid-template-columns: minmax(0, 1fr); }
-  .proof-gain { grid-template-columns: minmax(0, 1fr); }
-  .proof-name { grid-row: auto; text-align: left; }
+
+  /* The real falls fit one screen: the score beside its words, and each seller's name beside its bars. */
+  .proof-falls { display: flex; flex-direction: column; justify-content: center; min-height: 100svh; padding-block: 1.25rem; }
+  .proof-falls h2 { font-size: 1.75rem; }
+  .proof-choices { justify-content: space-between; gap: 0 0.5rem; margin-top: 0.1rem; }
+  .proof-choices button { font-size: 0.9375rem; }
+  .proof-fall { gap: 0.7rem; margin-top: 0.6rem; }
+  .proof-words { font-size: 1rem; line-height: 1.35; }
+  .proof-words p + p { margin-top: 0.4rem; }
+  .proof-score { font-size: 1.125rem; }
+  .proof-score strong { display: inline; font-size: 2.75rem; }
+  .proof-chart-title { margin-bottom: 0.4rem; font-size: 0.875rem; }
+  .proof-gain { grid-template-columns: 5.75rem minmax(0, 1fr); column-gap: 0.6rem; }
+  .proof-gain + .proof-gain { margin-top: 0.35rem; }
+  .proof-name { font-size: 0.875rem; line-height: 1.15; }
+  .proof-bar { font-size: 0.8125rem; line-height: 1.25; }
+  .proof-bar i { height: 0.7rem; }
+  .proof-falls .fold { margin-top: 0.25rem; }
+  .fold .proof-lead { margin-top: 0; font-size: 1rem; }
 }

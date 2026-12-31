@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import Fold, { usePhone } from '../Fold.jsx';
 import { countryInText } from '../scenario/words.js';
 import { useReached } from '../story/drawing.js';
 import { fallInWords, guessedRight, readFall } from './realFalls.js';
@@ -14,14 +15,18 @@ export default function RealFalls({ proof }) {
   const fall = falls[chosen ?? 0];
   const words = fallInWords(fall);
   const wrong = falls.filter((f) => !guessedRight(f)).length;
+  const phone = usePhone();
+  const lead = (
+    <p className="proof-lead">
+      The what-if assumes that when one country sells less, every other seller adds in proportion to its size. These falls
+      really happened, so we can test that. In {wrong} of {falls.length}, the seller expected to add most wasn’t the one that did.
+    </p>
+  );
 
   return (
     <section className="proof-falls" aria-labelledby="proof-falls-title">
       <h2 id="proof-falls-title" className="proof-big">Does this rule work? It’s weak on who fills the gap.</h2>
-      <p className="proof-lead">
-        The what-if assumes that when one country sells less, every other seller adds in proportion to its size. These falls
-        really happened, so we can test that. In {wrong} of {falls.length}, the seller expected to add most wasn’t the one that did.
-      </p>
+      {!phone && lead}
 
       <div className="proof-choices" role="group" aria-label="Choose a real fall">
         {falls.map((f, i) => (
@@ -40,7 +45,7 @@ export default function RealFalls({ proof }) {
         </div>
         {/* A choice always replays the guess, then what happened: the key makes new bars. */}
         <div ref={chart} className={chosen === null ? reached : 'drawing'}>
-          <Gains key={fall.country} fall={fall} source={proof.source} />
+          <Gains key={fall.country} fall={fall} source={proof.source} lead={phone && lead} />
         </div>
       </div>
     </section>
@@ -49,7 +54,7 @@ export default function RealFalls({ proof }) {
 
 const inMillions = (tonnes) => (tonnes < 50_000 ? 'almost none' : millions(tonnes));
 
-function Gains({ fall, source }) {
+function Gains({ fall, source, lead }) {
   const { gains } = readFall(fall);
   const widest = Math.max(...gains.flatMap((s) => [s.actualTonnes, s.expectedTonnes]));
   const width = (tonnes) => `${(tonnes / widest) * 100}%`;
@@ -76,10 +81,13 @@ function Gains({ fall, source }) {
           ))}
         </tbody>
       </table></div>
-      <p className="proof-source">
-        Source: {source}, India’s customs records. {periodInText(fall.after)}, against {periodInText(fall.before)}. How much India
-        bought in all changed too, so the gains need not add up to the loss.
-      </p>
+      <Fold label="How we tested this">
+        {lead}
+        <p className="proof-source">
+          Source: {source}, India’s customs records. {periodInText(fall.after)}, against {periodInText(fall.before)}. How much India
+          bought in all changed too, so the gains need not add up to the loss.
+        </p>
+      </Fold>
     </>
   );
 }

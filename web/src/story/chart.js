@@ -24,6 +24,10 @@ export function useChartSize() {
 
 export const between = (least, value, most) => Math.min(most, Math.max(least, value));
 
+/** `part` is how much of the window a chart takes beside its words. On a phone the words are above it, so it gets less. */
+export const chartHeight = (width, windowHeight, part, most) => (
+  width < 700 ? between(230, windowHeight * 0.38, 380) : between(380, windowHeight * part, most));
+
 /** Moves labels down just enough that no two are closer than `gap`. Takes and returns heights in the same order. */
 export function spread(heights, gap) {
   const placed = [...heights];

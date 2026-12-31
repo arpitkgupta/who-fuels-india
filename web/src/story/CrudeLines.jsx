@@ -1,6 +1,7 @@
+import Fold from '../Fold.jsx';
 import ChartTable from './ChartTable.jsx';
 import Pen from './Pen.jsx';
-import { between, linePath, spread, useChartSize } from './chart.js';
+import { chartHeight, linePath, spread, useChartSize } from './chart.js';
 import { usePen, useReached, valueAt } from './drawing.js';
 import { crudeFigures, percent } from './figures.js';
 
@@ -15,7 +16,7 @@ export default function CrudeLines({ crudeShares }) {
   const pen = usePen(useReached(ref), [{ to: before.index, takes: 1000, hold: 350 }, { to: now.index, takes: 1600 }]);
   const lines = DRAWN.map((name) => crudeShares.countries.find((c) => c.country === name));
   const wide = width > 700;
-  const height = between(380, windowHeight * 0.61, 780);
+  const height = chartHeight(width, windowHeight, 0.61, 780);
   const base = height - 36;
   const highest = Math.max(...lines.flatMap((c) => c.shares));
   const left = 8;
@@ -58,8 +59,10 @@ export default function CrudeLines({ crudeShares }) {
         columns={['Year', ...crudeShares.countries.map((c) => (c.country === 'Other' ? 'All other countries' : c.country))]}
         rows={crudeShares.years.map((year, i) => [year, ...crudeShares.countries.map((c) => percent(c.shares[i]))])} />
       <figcaption>
-        {crudeShares.unit}. Source: {crudeShares.source}, {crudeShares.years[0]} to {now.year}, complete years from April to March.
-        Not drawn: all other countries together, {percent(before.Other)} in {before.year} and {percent(now.Other)} in {now.year}.
+        <Fold label="About these figures">
+          {crudeShares.unit}. Source: {crudeShares.source}, {crudeShares.years[0]} to {now.year}, complete years from April to March.
+          Not drawn: all other countries together, {percent(before.Other)} in {before.year} and {percent(now.Other)} in {now.year}.
+        </Fold>
       </figcaption>
     </figure>
   );

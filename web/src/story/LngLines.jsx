@@ -1,13 +1,14 @@
+import Fold from '../Fold.jsx';
 import ChartTable from './ChartTable.jsx';
 import Pen from './Pen.jsx';
-import { between, linePath, spread, useChartSize } from './chart.js';
+import { chartHeight, linePath, spread, useChartSize } from './chart.js';
 import { usePen, useReached, valueAt } from './drawing.js';
 import { lngFigures, monthName, percent } from './figures.js';
 
 const TOP = 48;
 const STYLE = { Qatar: 'line-light', 'United States': 'line-quiet', Oman: 'line-dark' };
 
-export default function LngLines({ lngShares }) {
+export default function LngLines({ lngShares, more }) {
   const [ref, width, windowHeight] = useChartSize();
   const { now, before, yearly } = lngFigures(lngShares);
   // Up to a year ago, a stop there, then Qatar falls while the other two rise.
@@ -15,7 +16,7 @@ export default function LngLines({ lngShares }) {
   const { months, countries } = lngShares;
   const qatar = countries.find((c) => c.country === 'Qatar');
   const highest = Math.max(...countries.flatMap((c) => c.shares));
-  const height = between(380, windowHeight * 0.68, 780);
+  const height = chartHeight(width, windowHeight, 0.68, 780);
   const base = height - 34;
   const right = width - 176;
   const x = (i) => (i / now.index) * right;
@@ -61,8 +62,13 @@ export default function LngLines({ lngShares }) {
         columns={['Twelve months to', ...countries.map((c) => c.country)]}
         rows={yearly.map((p) => [monthName(p.month), ...countries.map((c) => percent(p[c.country]))])} />
       <figcaption>
-        {lngShares.unit}. Source: {lngShares.source}, {monthName(months[0])} to {monthName(now.month)}. The newest months
-        can still be revised. Other sellers aren’t drawn, so these don’t add up to 100%.
+        <Fold label="More about this fall">
+          {more}
+          <p>
+            {lngShares.unit}. Source: {lngShares.source}, {monthName(months[0])} to {monthName(now.month)}. The newest months
+            can still be revised. Other sellers aren’t drawn, so these don’t add up to 100%.
+          </p>
+        </Fold>
       </figcaption>
     </figure>
   );

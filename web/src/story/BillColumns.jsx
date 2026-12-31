@@ -1,5 +1,6 @@
+import Fold from '../Fold.jsx';
 import ChartTable from './ChartTable.jsx';
-import { between, useChartSize } from './chart.js';
+import { chartHeight, useChartSize } from './chart.js';
 import { useReached } from './drawing.js';
 import { billFigures, billion } from './figures.js';
 
@@ -9,7 +10,7 @@ export default function BillColumns({ bill }) {
   const [ref, width, windowHeight] = useChartSize();
   const stage = useReached(ref);
   const { years, latest, dearest } = billFigures(bill);
-  const height = between(380, windowHeight * 0.64, 720);
+  const height = chartHeight(width, windowHeight, 0.64, 720);
   const base = height - 34;
   const step = width / years.length;
   const narrow = step < 62;
@@ -54,11 +55,13 @@ export default function BillColumns({ bill }) {
         columns={['Year', 'Crude oil', 'LNG', 'Coal', 'Together']}
         rows={years.map((v) => [v.full ? v.year : `${v.year}, only ${v.months} months`, billion(v.crudeOil), billion(v.lng), billion(v.coal), billion(v.total)])} />
       <figcaption>
-        {bill.unit}. Source: {bill.source}, {years[0].year} to {years.at(-1).year}. Years run from April to March. Dashed columns
-        are part years, not to be set against full ones: {partYears.map((v) => `${v.year} has ${v.months} months`).join(', ')}.{' '}
-        {years.at(-1).year} can still be revised.
-        {bill.doubtful.map(({ year, country, usdMillion }) => (
-          ` ${year} includes a record of US$\u00a0${(usdMillion / 1000).toFixed(1)}\u00a0billion from ${country} whose value looks far too high for its weight.`))}
+        <Fold label="About these figures">
+          {bill.unit}. Source: {bill.source}, {years[0].year} to {years.at(-1).year}. Years run from April to March. Dashed columns
+          are part years, not to be set against full ones: {partYears.map((v) => `${v.year} has ${v.months} months`).join(', ')}.{' '}
+          {years.at(-1).year} can still be revised.
+          {bill.doubtful.map(({ year, country, usdMillion }) => (
+            ` ${year} includes a record of US$\u00a0${(usdMillion / 1000).toFixed(1)}\u00a0billion from ${country} whose value looks far too high for its weight.`))}
+        </Fold>
       </figcaption>
     </figure>
   );
